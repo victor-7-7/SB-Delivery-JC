@@ -54,7 +54,10 @@ fun DishesScreen(state: DishesState, accept: (Msg) -> Unit) {
                 Spacer(modifier = Modifier.height(32.dp))
                 Text(text = "Ничего не найдено :(", style = MaterialTheme.typography.body1)
             }
+        }
 
+        DishesUiState.Error -> {
+            TODO()
         }
     }
 }

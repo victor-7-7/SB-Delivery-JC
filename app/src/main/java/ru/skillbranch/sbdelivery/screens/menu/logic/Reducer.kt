@@ -18,9 +18,18 @@ fun MenuFeature.State.reduce(
 fun MenuFeature.State.selfReduce(msg: MenuFeature.Msg): Pair<MenuFeature.State, Set<Eff>> =
     when (msg) {
         is MenuFeature.Msg.ClickCategory -> {
+            // Video-2 t.c. 01:42:50.
+            // Среди всех категорий ищем хотя бы одну, которая будет дочерней для
+            // кликнутой категории (msg.id)
             val nextParent = categories.find { it.parentId == msg.id } //if has child category level
-            if(nextParent == null) copy() to setOf(Eff.Nav(NavCmd.ToCategory(msg.id, msg.title))) //if not has child level then open category
-            else copy(parentId = msg.id) to emptySet() //else has child subcategory then update current
+            // Если nextParent -> null, значит кликнули по категории (msg.id),
+            // которая не имеет дочерних категорий, это категория верхнего уровня.
+            //if has not child level then open category
+            if(nextParent == null) copy() to setOf(Eff.Nav(NavCmd.ToCategory(msg.id, msg.title)))
+            // Если nextParent != null, значит кликнули по категории (msg.id),
+            // которая имеет дочерние категории (одну или несколько). Обновляем стейт
+            //else has child subcategory then update current
+            else copy(parentId = msg.id) to emptySet()
         }
         MenuFeature.Msg.PopCategory -> {
             copy(parentId = parent?.parentId) to emptySet()

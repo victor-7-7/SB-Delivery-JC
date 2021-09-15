@@ -39,6 +39,9 @@ class RootActivity : AppCompatActivity() {
             AppTheme {
                 RootScreen(viewModel)
             }
+            // Video-2 t.c. 01:53:40.
+            // Calling this in your composable adds the given lambda to the
+            // OnBackPressedDispatcher of the LocalOnBackPressedDispatcherOwner
             BackHandler {
                 viewModel.navigate(NavCmd.Back)
             }

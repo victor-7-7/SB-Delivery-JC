@@ -39,6 +39,8 @@ val menuItems = listOf(
 @Composable
 fun NavigationDrawer(
     currentRoute: String,
+    // The companion object Modifier is the empty, default, or starter Modifier
+    // that contains no elements
     modifier: Modifier = Modifier,
     user: User? = User("Сидоров Иван", "sidorov.ivan@mail.ru"),
     notificationCount: Int = 0,
@@ -71,6 +73,7 @@ fun NavigationDrawer(
                 }
 
                 IconButton(onClick = { /*TODO*/ },
+                    // Video-2 t.c. 00:35:00
                     modifier= Modifier.offset(x = (-12).dp, y = (-12).dp)
                 ) {
                     Icon(
@@ -91,6 +94,7 @@ fun NavigationDrawer(
                     .height(44.dp)
                     .fillMaxWidth()
                     .clickable { onSelect(menuItem.route) }
+                    // Video-2 t.c. 00:29:00
                     .then(if (isSelected) Modifier.background(MaterialTheme.colors.secondary) else Modifier)
             ) {
                 Spacer(modifier = Modifier.width(20.dp))

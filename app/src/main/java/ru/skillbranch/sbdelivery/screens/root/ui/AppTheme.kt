@@ -4,7 +4,6 @@ import androidx.compose.material.Colors
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Typography
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.TextStyle
@@ -12,7 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import ru.skillbranch.sbdelivery.R
 
-fun MyTypography(onPrimary:Color, onBackground:Color) = Typography(
+fun myTypography(onPrimary:Color, onBackground:Color) = Typography(
     h5 = TextStyle(
         color = onPrimary,
         fontWeight = FontWeight.Bold,
@@ -58,7 +57,7 @@ fun AppTheme(content: @Composable () -> Unit) {
             onError = colorResource(R.color.colorOnError),
             isLight = true
         ),
-        typography = MyTypography(colorResource(R.color.colorOnPrimary),colorResource(R.color.colorOnBackground) ),
+        typography = myTypography(colorResource(R.color.colorOnPrimary),colorResource(R.color.colorOnBackground) ),
         content = content
     )
 }

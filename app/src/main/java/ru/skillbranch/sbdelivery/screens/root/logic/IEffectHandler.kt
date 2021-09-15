@@ -9,7 +9,7 @@ interface IEffectHandler<E, M> {
     var localJob : Job
     suspend fun handle(eff: E, commit: (M) -> Unit)
     fun cancelJob(){
-        Log.e("IEffectHandler", "cancel job ${localJob}")
+        Log.e("IEffectHandler", "cancel job $localJob")
         localJob.cancel("message cancel terminate command")
         localJob = SupervisorJob()
     }

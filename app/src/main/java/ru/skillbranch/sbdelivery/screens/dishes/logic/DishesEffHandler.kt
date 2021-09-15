@@ -55,8 +55,6 @@ class DishesEffHandler @Inject constructor(
             }
         }
     }
-
-
 }
 
 fun DishesMsg.toMsg(): Msg = Msg.Dishes(this)

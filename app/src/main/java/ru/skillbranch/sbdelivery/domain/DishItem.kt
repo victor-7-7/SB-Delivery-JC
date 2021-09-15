@@ -7,6 +7,6 @@ data class DishItem(
     val image: String?,
     val price: String,
     val title: String,
-    val isSale: Boolean = false,
+    val isSale: Boolean = false, // Распродажа по акции?
     val isFavorite: Boolean = false,
 ) :Serializable

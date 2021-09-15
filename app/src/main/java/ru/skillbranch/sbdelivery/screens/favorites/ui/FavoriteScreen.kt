@@ -25,6 +25,7 @@ import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 fun FavoriteScreen(state: DishesState, accept: (Msg) -> Unit) {
 
     when (state.list) {
+
         is DishesUiState.Value -> LazyGrid(items = state.list.dishes) { dish ->
             ProductItem(
                 dish = dish,
@@ -56,6 +57,7 @@ fun FavoriteScreen(state: DishesState, accept: (Msg) -> Unit) {
             }
 
         }
+
         DishesUiState.Error -> {
             TODO()
         }

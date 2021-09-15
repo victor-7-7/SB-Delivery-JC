@@ -11,13 +11,16 @@ import javax.inject.Inject
 
 @ExperimentalCoroutinesApi
 @HiltViewModel
-class RootViewModel @Inject constructor(
+class RootViewModel
+@Inject constructor(
     private val handle: SavedStateHandle,
     private val dispatcher: EffectDispatcher
 ) : ViewModel() {
     private val rootFeature: RootFeature = RootFeature(handle.get<RootState>("state"))
+
     val state
         get() = rootFeature.state
+
     val commands
         get() = dispatcher.commands
 
@@ -38,7 +41,6 @@ class RootViewModel @Inject constructor(
     }
 
     fun saveState(){
-
         handle.set("state", state.value)
         Log.e("RootViewModel", "Save state ${handle.get<RootState>("state")}")
     }

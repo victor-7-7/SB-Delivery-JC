@@ -26,6 +26,7 @@ import ru.skillbranch.sbdelivery.screens.home.ui.HomeScreen
 import ru.skillbranch.sbdelivery.screens.menu.ui.MenuScreen
 import ru.skillbranch.sbdelivery.screens.root.RootViewModel
 import ru.skillbranch.sbdelivery.screens.root.logic.*
+import java.util.*
 
 @ExperimentalCoroutinesApi
 @ExperimentalCoilApi
@@ -36,8 +37,9 @@ fun RootScreen(vm: RootViewModel) {
     val scaffoldState = rememberScaffoldState()
     val scope = rememberCoroutineScope()
 
+    // Video-2 t.c. 00:43:10
     LaunchedEffect(key1 = Unit) {
-        scope.launch {
+        launch {
             vm.notifications
                 .collect { notification -> renderNotification(notification, scaffoldState, vm) }
         }
@@ -78,7 +80,7 @@ fun RootScreen(vm: RootViewModel) {
                                 onClick = { host.currentSnackbarData?.performAction() }
                             ) {
                                 Text(
-                                    text = host.currentSnackbarData?.actionLabel?.toUpperCase()
+                                    text = host.currentSnackbarData?.actionLabel?.uppercase(Locale.getDefault())
                                         ?: "",
                                     color = MaterialTheme.colors.secondary,
                                     fontWeight = FontWeight.Bold,
@@ -106,7 +108,6 @@ private suspend fun renderNotification(
 ) {
     val result = when (notification) {
         is Eff.Notification.Error -> {
-
             val (message, label) = notification
             scaffoldState.snackbarHostState.showSnackbar(message, label)
         }

@@ -67,7 +67,6 @@ class RootFeature(private val initState: RootState? = null) {
                         }
                     }
                 }
-
         }
     }
 
@@ -88,30 +87,23 @@ class RootFeature(private val initState: RootState? = null) {
             msg is Msg.RemoveFromCart -> root to setOf(Eff.RemoveFromCart(msg.id, msg.title))
             msg is Msg.ClickDish -> root to setOf(Eff.Nav(NavCmd.ToDishItem(msg.id, msg.title)))
 
-            msg is Msg.Dishes && root.current is ScreenState.Dishes -> root.current.state.reduceCategory(
-                msg.msg,
-                root
-            )
-            msg is Msg.Dishes && root.current is ScreenState.Favorites -> root.current.state.reduceFavorite(
-                msg.msg,
-                root
-            )
-            msg is Msg.Dish && root.current is ScreenState.Dish -> root.current.state.reduce(
-                msg.msg,
-                root
-            )
-            msg is Msg.Cart && root.current is ScreenState.Cart -> root.current.state.reduce(
-                msg.msg,
-                root
-            )
-            msg is Msg.Home && root.current is ScreenState.Home -> root.current.state.reduce(
-                msg.msg,
-                root
-            )
-            msg is Msg.Menu && root.current is ScreenState.Menu -> root.current.state.reduce(
-                msg.msg,
-                root
-            )
+            msg is Msg.Dishes && root.current is ScreenState.Dishes ->
+                root.current.state.reduceCategory(msg.msg, root)
+
+            msg is Msg.Dishes && root.current is ScreenState.Favorites ->
+                root.current.state.reduceFavorite(msg.msg, root)
+
+            msg is Msg.Dish && root.current is ScreenState.Dish ->
+                root.current.state.reduce(msg.msg, root)
+
+            msg is Msg.Cart && root.current is ScreenState.Cart ->
+                root.current.state.reduce(msg.msg, root)
+
+            msg is Msg.Home && root.current is ScreenState.Home ->
+                root.current.state.reduce(msg.msg, root)
+
+            msg is Msg.Menu && root.current is ScreenState.Menu ->
+                root.current.state.reduce(msg.msg, root)
 
             else -> root to emptySet()
         }
@@ -128,7 +120,7 @@ data class RootState(
     val user: User? = null
 ) : Serializable {
     val current: ScreenState =
-        checkNotNull(screens[currentRoute], { "check route $currentRoute or scrrens $screens" })
+        checkNotNull(screens[currentRoute]) { "check route $currentRoute or screens $screens" }
 
     fun <T : ScreenState> changeCurrentScreen(block: T.() -> T): RootState {
         @Suppress("UNCHECKED_CAST") val newScreen = (current as? T)?.block()

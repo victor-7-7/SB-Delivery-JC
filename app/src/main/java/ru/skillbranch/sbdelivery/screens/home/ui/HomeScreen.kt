@@ -12,12 +12,14 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.annotation.ExperimentalCoilApi
 import ru.skillbranch.sbdelivery.screens.home.logic.HomeFeature
 import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 import ru.skillbranch.sbdelivery.R
 import ru.skillbranch.sbdelivery.screens.dishes.data.DishesUiState
+import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 
 @ExperimentalCoilApi
 @ExperimentalFoundationApi
@@ -52,6 +54,7 @@ fun HomeScreen(state: HomeFeature.State, accept: (Msg) -> Unit) {
                 /* TODO()*/
             }
             DishesUiState.Loading -> ShimmerSection(itemWidth = 160.dp, title = "Рекомендуем")
+
             is DishesUiState.Value -> SectionList(
                 dishes = state.recommended.dishes,
                 title = "Рекомендуем",
@@ -60,7 +63,6 @@ fun HomeScreen(state: HomeFeature.State, accept: (Msg) -> Unit) {
                 onToggleLike = { accept(Msg.ToggleLike(it.id, !it.isFavorite)) }
             )
         }
-
 
         //best
         when(state.best){
@@ -71,6 +73,7 @@ fun HomeScreen(state: HomeFeature.State, accept: (Msg) -> Unit) {
                 /* TODO()*/
             }
             DishesUiState.Loading -> ShimmerSection(itemWidth = 160.dp, title = "Лучшее")
+
             is DishesUiState.Value -> SectionList(
                 dishes = state.best.dishes,
                 title = "Лучшее",
@@ -89,6 +92,7 @@ fun HomeScreen(state: HomeFeature.State, accept: (Msg) -> Unit) {
                 /* TODO()*/
             }
             DishesUiState.Loading -> ShimmerSection(itemWidth = 160.dp, title = "Популярное")
+
             is DishesUiState.Value -> SectionList(
                 dishes = state.popular.dishes,
                 title = "Популярное",
@@ -98,10 +102,15 @@ fun HomeScreen(state: HomeFeature.State, accept: (Msg) -> Unit) {
             )
         }
     }
-
-
 }
 
-
+@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@Preview
+@Composable
+fun HomeScreenPreview() {
+    AppTheme {
+        HomeScreen(state = HomeFeature.State(), accept = {})
+    }
+}
 
 

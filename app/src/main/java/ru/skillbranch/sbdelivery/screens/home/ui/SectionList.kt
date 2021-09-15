@@ -41,6 +41,7 @@ fun SectionList(
     onAddToCart: (DishItem) -> Unit,
     onToggleLike: (DishItem) -> Unit,
 ) {
+    // Video-2 t.c. 00:51:40 - как пофиксить траблы с by-делегацией
     var expanded: Boolean by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = modifier.padding(bottom = 16.dp)) {
@@ -67,6 +68,7 @@ fun SectionList(
                 item {
                     Spacer(modifier = Modifier.width(8.dp))
                 }
+                // Video-2 t.c. 00:57:00 - для чего нужен key param
                 items(dishes.take(limit), { it.id }) { item ->
                     ProductItem(
                         dish = item,
@@ -96,32 +98,48 @@ fun SectionList(
     }
 }
 
+// Video-2 t.c. 02:00:30. Анимация карточки на время ее загрузки
 @Composable
 fun ShimmerProductItem(
     colors: List<Color>,
-    xShimmer: Float,
-    yShimmer: Float,
+    xShimmer: Float, // xCardShimmer by infinityTransition.animateFloat(...)
+    yShimmer: Float, // xCardShimmer by infinityTransition.animateFloat(...)
     cardWidth: Dp,
     gradientWidth: Float,
     modifier: Modifier = Modifier
 ) {
+    // Brush.linearGradient - Creates a linear gradient with the provided
+    // colors along the given start and end coordinates.
     val brush = Brush.linearGradient(
         colors,
+        // xShimmer будет изменяться от 0 до (cardWidthPx + gradientWidth)
+        // yShimmer будет изменяться от 0 до (cardHeightPx + gradientWidth)
         start = Offset(xShimmer - gradientWidth, yShimmer - gradientWidth),
         end = Offset(xShimmer, yShimmer)
+        // brush - это градиентная темная полоса шириной gradientWidth,
+        // При начале анимации (xShimmer/yShimmer = 0) стартующий край
+        // полосы сдвинут за пределы левого верхнего угра, а второй край
+        // полосы пересекается с левым верхним углом закрашиваемой области.
+        // В конце анимационного прохода (xShimmer/yShimmer =
+        // cardWidthPx + gradientWidth / cardHeightPx + gradientWidth)
+        // стартующий край полосы пересекается с правым нижним углом, а
+        // второй край полосы сдвинут за пределы
     )
 
     Card(modifier = modifier.width(cardWidth)) {
         Column {
+            // Плейсхолдер картинки
             Spacer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
+                    // кисть с анимацией
                     .background(brush)
             )
-
             Spacer(modifier = Modifier.height(18.dp))
+
             Column(modifier = Modifier.padding(horizontal = 8.dp)) {
+                // Плейсхолдер цены
                 Spacer(
                     modifier = Modifier
                         .height(14.dp)
@@ -132,6 +150,7 @@ fun ShimmerProductItem(
                         )
                 )
                 Spacer(modifier = Modifier.height(12.dp))
+                // Плейсхолдер тайтла блюда
                 Spacer(
                     modifier = Modifier
                         .height(14.dp)
@@ -142,6 +161,7 @@ fun ShimmerProductItem(
                         )
                 )
                 Spacer(modifier = Modifier.height(4.dp))
+
                 Spacer(
                     modifier = Modifier
                         .height(14.dp)
@@ -157,9 +177,10 @@ fun ShimmerProductItem(
     }
 }
 
+// Video-2 t.c. 02:04:30.
 @Composable
 fun ShimmerSection(
-    itemWidth:Dp,
+    itemWidth: Dp,
     title: String,
     modifier: Modifier = Modifier
 ){
@@ -178,8 +199,11 @@ fun ShimmerSection(
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
+        // Video-2 t.c. 02:05:40.
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val cardWithPx = with(LocalDensity.current){ itemWidth.toPx() }
+            // Пересчитываем ширину секции (параметр itemWidth) из Dp в пиксели
+            // исходя из текущей плотности экрана девайса
+            val cardWidthPx = with(LocalDensity.current){ itemWidth.toPx() }
             val cardHeightPx = with(LocalDensity.current){ (itemWidth/0.68f).toPx() }
             val gradientWidth: Float = (0.4f * cardHeightPx)
 
@@ -187,8 +211,9 @@ fun ShimmerSection(
 
             val xCardShimmer by infinityTransition.animateFloat(
                 initialValue = 0f,
-                targetValue = (cardWithPx + gradientWidth),
+                targetValue = (cardWidthPx + gradientWidth),
                 animationSpec = infiniteRepeatable(
+                    // tween - простая (мультяшная) анимация
                     animation = tween(
                         durationMillis = 1500,
                         easing = LinearEasing,
@@ -246,8 +271,6 @@ fun ShimmerSectionPreview() {
     }
 }
 
-
-
 @Preview
 @Composable
 fun ShimmerPreview() {
@@ -259,9 +282,7 @@ fun ShimmerPreview() {
         )
         ShimmerProductItem(colors, 100f, 600f, 160.dp, 100f)
     }
-
 }
-
 
 @Preview
 @Composable

@@ -84,8 +84,6 @@ fun RootState.reduceNavigate(
 
 
     }.run { first to second.plus(navEff)}
-
-
 }
 
 fun <T : ScreenState> RootState.screenStateFactory(route: String, block: T.() -> T): RootState {

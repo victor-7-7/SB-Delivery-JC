@@ -45,23 +45,36 @@ class HomeEffHandler @Inject constructor(
                 }
 
                 HomeFeature.Eff.SyncRecommended -> {
-
+                    // Video-2 t.c. 01:26:00. Сначала получаем список айдишников
+                    // рекомендуемых блюд из сети
                     val ids = repository.getRecommended()
+                    // Если рекомендуемых на сервере нет, то показываем - пусто
                     if (ids.isEmpty()) {
                         HomeFeature.Msg.ShowRecommended(emptyList())
                             .let(Msg::Home)
                             .also(commit)
                     } else {
+                        // На сервере есть такой список. Ищем в БД девайса рекомендуемые
+                        // блюда по списку их айдишников. Какая-то часть ids может
+                        // отсутствовать в локальной БД.
                         val dishes = repository.findRecommended(ids)
 
                         //async sync recommended if need
                         launch {
+                            // Video-2 t.c. 01:26:20.
                             dishes
+                                // Берем первый заэмиченный во флоу список блюд (как раз тот,
+                                // который пришел из локальной БД). После этого флоу отменяется.
                                 .take(1)
                                 .map { items -> items.map { it.id } }
                                 .onEach { Log.e("HomeEffHandler", "exist $it") }
+                                // Фильтруем уже имеющиеся в локальной БД айдишники, оставив
+                                // в списке ids только те, которых нет в локальной БД
                                 .map { existIds -> ids.filter { !existIds.contains(it) } }
                                 .onEach { Log.e("HomeEffHandler", "needReload $it") }
+                                // в коллекторе синхронизируем рекомендуемые блюда с локальной БД
+                                // (загружаем отсутствующие с сервера и вставляем их в БД)
+                                // Непонятно - зачем здесь asFlow()??? Video-2 t.c. 01:27:48
                                 .collect{ repository.syncRecommended(it).asFlow() }
                         }
 
@@ -71,7 +84,7 @@ class HomeEffHandler @Inject constructor(
                                 .distinctUntilChanged()
                                 .map(HomeFeature.Msg::ShowRecommended)
                                 .map(Msg::Home)
-                                .onEach { Log.e("HomeEffHandler", "ShowRecomend $it") }
+                                .onEach { Log.e("HomeEffHandler", "ShowRecommended $it") }
                                 .collect { commit(it) }
                         }
 

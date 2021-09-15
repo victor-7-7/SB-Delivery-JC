@@ -21,7 +21,11 @@ import ru.skillbranch.sbdelivery.screens.components.LazyGrid
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 
 @Composable
-fun MenuItem(item: CategoryItem, modifier: Modifier = Modifier, onClick: (CategoryItem) -> Unit) {
+fun MenuItem(
+    item: CategoryItem,
+    modifier: Modifier = Modifier,
+    onClick: (CategoryItem) -> Unit
+) {
     Card(modifier = modifier
         .fillMaxWidth()
         .aspectRatio(1f)
@@ -70,7 +74,7 @@ fun MenuPreview() {
                 onClick = {})
 
             MenuItem(
-                item = CategoryItem("0", "test test test test test test", "null", 0, null),
+                item = CategoryItem("0", "test test test test test", "null", 0, null),
                 modifier = Modifier.requiredWidth(140.dp),
                 onClick = {})
         }
@@ -86,7 +90,7 @@ fun MenuGridPreview() {
         CategoryItem("0", "test", null, 0, null),
         CategoryItem("1", "test1", null, 1, null),
         CategoryItem("2", "test2", null, 2, null),
-        CategoryItem("3", "test2", null, 2, null),
+        CategoryItem("3", "test3", null, 2, null),
 //        CategoryItem("4", "test2", null, 2, null),
     )
     AppTheme {

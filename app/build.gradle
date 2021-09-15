@@ -4,13 +4,13 @@ apply plugin:  'kotlin-android'
 apply plugin:  'kotlin-kapt'
 
 android {
-    compileSdk 30
+    compileSdk 31
     buildToolsVersion "30.0.3"
 
     defaultConfig {
         applicationId "ru.skillbranch.sbdelivery"
         minSdk 25
-        targetSdk 30
+        targetSdk 31
         versionCode 1
         versionName "1.0"
 
@@ -29,6 +29,9 @@ android {
     }
     kotlinOptions {
         jvmTarget = '1.8'
+        // https://kotlinlang.org/docs/opt-in-requirements.html#experimental-status-of-the-opt-in-requirements
+//        freeCompilerArgs = ["-opt-in=ru.skillbranch.sbdelivery.FlowPreview"]
+        freeCompilerArgs = ["-Xopt-in=kotlin.RequiresOptIn"]
     }
     buildFeatures {
         compose true

@@ -4,7 +4,6 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import ru.skillbranch.sbdelivery.repository.CartRepository
 import ru.skillbranch.sbdelivery.screens.root.logic.Eff
 import ru.skillbranch.sbdelivery.screens.root.logic.IEffectHandler
@@ -28,13 +27,17 @@ class CartEffHandler @Inject constructor(
 
             when (eff) {
                 is CartFeature.Eff.LoadCart -> {
-
+                    // Как было, когда loadItems() возвращал List<CartItem>
 //                    val cart = repository.loadItems()         //suspend load items
 //                    val msg = CartFeature.Msg.ShowCart(cart)  //items transform to CartFeature.Msg
 //                    val rootMsg  = Msg.Cart(msg)              //transform local msg to Msg.Cart - root msg
 //                    commit(rootMsg)                           //commit state changes
 
+                    // Как стало, когда loadItems() возвращает Flow<List<CartItem>>
                     repository.loadItems()                      //load flow
+                        // Синтаксический сахар -> :: вызывает конструктор класса ShowCart
+                        // https://kotlinlang.org/docs/keyword-reference.html#operators-and-special-symbols
+                        // :: creates a member reference or a class reference
                         .map(CartFeature.Msg::ShowCart)         //items transform to CartFeature.Msg
                         .map (Msg::Cart)                        //transform local msg to Msg.Cart - root msg
                         .collect { commit(it) }                 //commit state changes

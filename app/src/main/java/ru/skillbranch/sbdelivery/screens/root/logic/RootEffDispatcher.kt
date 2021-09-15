@@ -57,17 +57,20 @@ class EffectDispatcher @Inject constructor(
                 repository.cartCount()
                     .map(Msg::UpdateCartCount)
                     .collect { commit(it) }
-
             }
 
             is Eff.SyncEntity -> {
                 coroutineScope {
                     launch {
                         val isEmpty = repository.isEmptyDishes()
+                        // Если в БД девайса блюд нет, то загрузим их из сети
+                        // и добавим в БД
                         if (isEmpty) repository.syncDishes()
                     }
                     launch {
                         val isEmpty = repository.isEmptyCategories()
+                        // Если в БД девайса категорий нет, то загрузим их из сети
+                        // и добавим в БД
                         if (isEmpty) repository.syncCategories()
                     }
                 }

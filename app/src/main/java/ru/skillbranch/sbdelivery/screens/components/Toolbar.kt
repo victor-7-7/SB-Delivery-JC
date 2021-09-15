@@ -130,17 +130,19 @@ fun DishesToolbar(
     val scope = rememberCoroutineScope()
     val inputFlow: MutableSharedFlow<String> = remember { MutableSharedFlow() }
 
+    // Video-2 t.c. 01:54:00. Лямбда запускается всякий раз, когда меняется ключ key1
     LaunchedEffect(key1 = state.isSearch) {
         if (state.isSearch) {
             Log.e("Toolbar", "launch collect user input for suggestions")
             launch {
                 inputFlow
                     .debounce(500)
+                    // поиск подсказок будет вестись по текущей категории блюд,
+                    // если мы на экране подменю. Video-2 t.c. 01:55:10.
                     .collect { accept(DishesMsg.UpdateSuggestionResult(it)) }
             }
         }
     }
-
 
     SearchToolbar(
         input = state.input,
@@ -398,8 +400,8 @@ fun CanBackDefaultToolbarPreview() {
 
 @Preview
 @Composable
-fun ToplevelDefaultToolbarPreview() {
+fun TopLevelDefaultToolbarPreview() {
     AppTheme {
-        DefaultToolbar("Can back", 10, false, {}, {})
+        DefaultToolbar("Can not back", 10, false, {}, {})
     }
 }

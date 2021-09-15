@@ -14,6 +14,7 @@ import ru.skillbranch.sbdelivery.data.network.res.DishRes
 import ru.skillbranch.sbdelivery.data.toDishItem
 import ru.skillbranch.sbdelivery.data.toDishPersist
 import ru.skillbranch.sbdelivery.domain.DishItem
+import java.util.*
 import javax.inject.Inject
 
 interface IDishesRepository {
@@ -40,7 +41,7 @@ class DishesRepository @Inject constructor(
 ) : IDishesRepository {
 
     override suspend fun searchDishes(category: String, query: String): Flow<List<DishItem>> {
-        return if (query.isEmpty()) findDishesByCategory(category)
+        return if (query.isBlank()) findDishesByCategory(category)
         else {
             val ids = dishesDao.findCategoryDishesIds(category)
             dishesDao.searchDishesByTitle(ids, query)
@@ -56,23 +57,24 @@ class DishesRepository @Inject constructor(
     }
 
     override fun searchFavoriteDishes(query: String): Flow<List<DishItem>> {
-        return if (query.isEmpty()) findFavoriteDishes()
+        return if (query.isBlank()) findFavoriteDishes()
         else dishesDao.searchFavoriteDishesByTitle(query)
             .map { dv -> dv.map { it.toDishItem() } }
 
     }
 
+    /** Список блюд, лайкнутых пользователем данного девайса */
     override fun findFavoriteDishes(): Flow<List<DishItem>> = dishesDao.findFavoriteDishes()
         .map { dv -> dv.map { it.toDishItem() } }
 
     override suspend fun findSuggestions(category: String, query: String): Flow<Map<String, Int>> {
-        return if (query.isEmpty()) flowOf(emptyMap())
+        return if (query.isBlank()) flowOf(emptyMap())
         else searchDishes(category, query)
             .map { toSuggestions(it, query) }
     }
 
     override fun findFavoriteSuggestions(query: String): Flow<Map<String, Int>> {
-        return if (query.isEmpty()) flowOf(emptyMap())
+        return if (query.isBlank()) flowOf(emptyMap())
         else searchFavoriteDishes(query)
             .map { toSuggestions(it, query) }
     }
@@ -111,10 +113,12 @@ class DishesRepository @Inject constructor(
         .distinctUntilChanged()
         .map { dv -> dv.map { it.toDishItem() } }
 
+    /** Список первых 10 блюд, имеющих наибольший рейтинг */
     override fun findBest(): Flow<List<DishItem>> = dishesDao.findBest()
         .distinctUntilChanged()
         .map { dv -> dv.map { it.toDishItem() } }
 
+    /** Список первых 10 блюд, имеющих наибольшее число лайков */
     override fun findPopular(): Flow<List<DishItem>> = dishesDao.findPopular()
         .distinctUntilChanged()
         .map { dv -> dv.map { it.toDishItem() } }
@@ -123,7 +127,7 @@ class DishesRepository @Inject constructor(
         .map { it.title.replace(Regex("[.,!?\"-]"), "") }
         .flatMap { it.split(" ") }
         .filter { it.contains(query, true) }
-        .groupingBy { it.toLowerCase() }
+        .groupingBy { it.lowercase(Locale.getDefault()) }
         .eachCount()
         .toList()
         .sortedByDescending { (_, count) -> count }

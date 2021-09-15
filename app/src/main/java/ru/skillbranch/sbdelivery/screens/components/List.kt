@@ -22,7 +22,7 @@ fun <T> Grid(
     itemContent: @Composable BoxScope.(T) -> Unit
 ) {
     val chunkedList = items.chunked(cols)
-
+    // A layout composable that places its children in a vertical sequence
     Column(
         verticalArrangement = Arrangement.spacedBy(cellsPadding),
         modifier = modifier.padding(contentPadding)
@@ -36,12 +36,16 @@ fun <T> Grid(
 
                     if (it < chunk.size.dec()) Spacer(modifier = Modifier.width(cellsPadding))
                 }
-
+                // Последний чанк-список может быть не полным
                 if (chunk.size % cols > 0) {
+                    // Высчитываем число недостающих айтемов в неполном чанке
                     val emptyCols = cols - chunk.size % cols
+                    // Добавляем паддниг-спейсеры для них
                     repeat(emptyCols) {
                         Spacer(modifier = Modifier.width(cellsPadding))
                     }
+                    // Добавляем спейсер, занимающий столько пространства,
+                    // сколько заняли бы айтемы на месте недостающих
                     Spacer(modifier = Modifier.weight(emptyCols / cols.toFloat()))
                 }
             }
@@ -60,7 +64,8 @@ fun <T> LazyGrid(
     itemContent: @Composable BoxScope.(T) -> Unit
 ){
     val chunkedList = items.chunked(cols)
-
+    // The vertically scrolling list that only composes and lays out
+    // the currently visible items
     LazyColumn(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(cellsPadding),
