@@ -1,13 +1,18 @@
 package ru.skillbranch.sbdelivery.screens.dish.logic
 
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.data.network.res.ReviewRes
 import ru.skillbranch.sbdelivery.domain.Dish
 import ru.skillbranch.sbdelivery.screens.dish.data.DishUiState
 import ru.skillbranch.sbdelivery.screens.dish.data.ReviewUiState
 import java.io.Serializable
 
+@LogClassMethods
 object DishFeature {
     const val route = "dish"
+
+    fun initialState(id: String, title: String): State = State(id, title)
+    fun initialEffects(id: String): Set<Eff> = setOf(Eff.LoadDish(id), Eff.LoadReviews(id))
 
     data class State(
         val id: String = "",
@@ -15,12 +20,8 @@ object DishFeature {
         val isReviewDialog: Boolean = false,
         val reviews: ReviewUiState = ReviewUiState.Loading,
         val content: DishUiState = DishUiState.Loading,
-        val count: Int = 1,
+        val count: Int = 1, // Количество этого блюда для добавления в корзину
     ) : Serializable
-
-    fun initialState(id: String, title: String): State = State(id, title)
-    fun initialEffects(id: String): Set<Eff> =
-        setOf(Eff.LoadDish(id), Eff.LoadReviews(id))
 
     sealed class Eff {
         data class LoadDish(val dishId: String) : Eff()

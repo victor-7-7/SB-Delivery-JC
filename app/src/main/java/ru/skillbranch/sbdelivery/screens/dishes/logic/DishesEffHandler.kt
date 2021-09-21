@@ -4,34 +4,34 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.repository.DishesRepository
 import ru.skillbranch.sbdelivery.screens.root.logic.Eff
-import ru.skillbranch.sbdelivery.screens.root.logic.IEffectHandler
+import ru.skillbranch.sbdelivery.screens.root.logic.IEffHandler
 import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 import javax.inject.Inject
 import kotlin.coroutines.coroutineContext
 
+@LogClassMethods
 class DishesEffHandler @Inject constructor(
-    val repository: DishesRepository,
+    private val dishesRepo: DishesRepository,
     private val notifyChanel: Channel<Eff.Notification>,
     override var localJob: Job
-) : IEffectHandler<DishesFeature.Eff, Msg> {
+) : IEffHandler<DishesFeature.Eff, Msg> {
 
     private val errHandler = CoroutineExceptionHandler { _, t ->
         t.printStackTrace()
         t.message?.let { notifyChanel.trySend(Eff.Notification.Error(it)) }
     }
 
-    override suspend fun handle(
-        eff: DishesFeature.Eff,
-        commit: (Msg) -> Unit
-    ) {
+    override suspend fun handle(effect: DishesFeature.Eff,  commit: (Msg) -> Unit    ) {
+
         CoroutineScope(coroutineContext + localJob + errHandler).launch {
-            when (eff) {
+            when (effect) {
                 is DishesFeature.Eff.FindDishes -> {
                     commit(DishesMsg.ShowLoading.toMsg())
 
-                    repository.findDishesByCategory(eff.category)
+                    dishesRepo.findDishesByCategory(effect.category)
                         .map(DishesMsg::ShowDishes)
                         .map(Msg::Dishes)
                         .collect { commit(it) }
@@ -40,14 +40,14 @@ class DishesEffHandler @Inject constructor(
                 is DishesFeature.Eff.SearchDishes -> {
                     commit(DishesMsg.ShowLoading.toMsg())
 
-                    repository.searchDishes(eff.category, eff.query)
+                    dishesRepo.searchDishes(effect.category, effect.query)
                         .map(DishesMsg::ShowDishes)
                         .map(Msg::Dishes)
                         .collect { commit(it) }
                 }
 
                 is DishesFeature.Eff.FindSuggestions -> {
-                    repository.findSuggestions(eff.category, eff.query)
+                    dishesRepo.findSuggestions(effect.category, effect.query)
                         .map(DishesMsg::ShowSuggestion)
                         .map(Msg::Dishes)
                         .collect { commit(it) }

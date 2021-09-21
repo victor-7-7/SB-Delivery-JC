@@ -16,37 +16,40 @@ import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 fun <T> Grid(
     items: List<T>,
     modifier: Modifier = Modifier,
-    cols: Int = 2,
+    itemsInRow: Int = 2,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     cellsPadding: Dp = 8.dp,
     itemContent: @Composable BoxScope.(T) -> Unit
 ) {
-    val chunkedList = items.chunked(cols)
+    // List<List<T>>. Делим список на списки по два блюда и затем
+    // собираем двухблюдные списки в новый список
+    val chunkedList = items.chunked(itemsInRow)
     // A layout composable that places its children in a vertical sequence
     Column(
         verticalArrangement = Arrangement.spacedBy(cellsPadding),
         modifier = modifier.padding(contentPadding)
     ) {
-        chunkedList.forEach { chunk ->
+        chunkedList.forEach { rowList ->
+            // Для каждого двухблюдного списка строим горизонтальный ряд из его блюд
             Row {
-                repeat(chunk.size) {
-                    Box(modifier = Modifier.weight(1f / cols)) {
-                        itemContent(chunk[it])
+                repeat(rowList.size) { index ->
+                    Box(modifier = Modifier.weight(1f / itemsInRow)) {
+                        itemContent(rowList[index])
                     }
-
-                    if (it < chunk.size.dec()) Spacer(modifier = Modifier.width(cellsPadding))
+                    // К блюдам в ряду (кроме последнего) добавляем вертикальный спейсер
+                    if (index < rowList.size.dec()) Spacer(modifier = Modifier.width(cellsPadding))
                 }
                 // Последний чанк-список может быть не полным
-                if (chunk.size % cols > 0) {
+                if (rowList.size % itemsInRow > 0) {
                     // Высчитываем число недостающих айтемов в неполном чанке
-                    val emptyCols = cols - chunk.size % cols
+                    val emptyCols = itemsInRow - rowList.size % itemsInRow
                     // Добавляем паддниг-спейсеры для них
                     repeat(emptyCols) {
                         Spacer(modifier = Modifier.width(cellsPadding))
                     }
                     // Добавляем спейсер, занимающий столько пространства,
                     // сколько заняли бы айтемы на месте недостающих
-                    Spacer(modifier = Modifier.weight(emptyCols / cols.toFloat()))
+                    Spacer(modifier = Modifier.weight(emptyCols / itemsInRow.toFloat()))
                 }
             }
 
@@ -58,12 +61,14 @@ fun <T> Grid(
 fun <T> LazyGrid(
     items: List<T>,
     modifier: Modifier = Modifier,
-    cols: Int = 2,
+    itemsInRow: Int = 2,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     cellsPadding: Dp = 8.dp,
     itemContent: @Composable BoxScope.(T) -> Unit
 ){
-    val chunkedList = items.chunked(cols)
+    // List<List<T>>. Делим список на списки по два блюда и затем
+    // собираем двухблюдные списки в новый список
+    val chunkedList = items.chunked(itemsInRow)
     // The vertically scrolling list that only composes and lays out
     // the currently visible items
     LazyColumn(
@@ -71,25 +76,29 @@ fun <T> LazyGrid(
         verticalArrangement = Arrangement.spacedBy(cellsPadding),
         modifier = modifier
     ) {
-        items(chunkedList){ chunk ->
+        items(chunkedList){ rowList ->
             Row {
-                repeat(chunk.size) {
-                    Box(modifier = Modifier.weight(1f / cols)) {
-                        itemContent(chunk[it])
+                // Для каждого двухблюдного списка строим горизонтальный ряд из его блюд
+                repeat(rowList.size) { index ->
+                    Box(modifier = Modifier.weight(1f / itemsInRow)) {
+                        itemContent(rowList[index])
                     }
-
-                    if (it < chunk.size.dec()) Spacer(modifier = Modifier.width(cellsPadding))
+                    // К блюдам в ряду (кроме последнего) добавляем вертикальный спейсер
+                    if (index < rowList.size.dec()) Spacer(modifier = Modifier.width(cellsPadding))
                 }
-
-                if (chunk.size % cols > 0) {
-                    val emptyCols = cols - chunk.size % cols
+                // Последний чанк-список может быть не полным
+                if (rowList.size % itemsInRow > 0) {
+                    // Высчитываем число недостающих айтемов в неполном чанке
+                    val emptyCols = itemsInRow - rowList.size % itemsInRow
+                    // Добавляем паддниг-спейсеры для них
                     repeat(emptyCols) {
                         Spacer(modifier = Modifier.width(cellsPadding))
                     }
-                    Spacer(modifier = Modifier.weight(emptyCols / cols.toFloat()))
+                    // Добавляем спейсер, занимающий столько пространства,
+                    // сколько заняли бы айтемы на месте недостающих
+                    Spacer(modifier = Modifier.weight(emptyCols / itemsInRow.toFloat()))
                 }
             }
-
         }
     }
 }
@@ -123,7 +132,7 @@ fun GridPreview() {
     AppTheme {
         Grid(
             items = dishes,
-            cols = 2
+            itemsInRow = 2
         ) {
             ProductItem(dish = it, onToggleLike = {}, onAddToCart = {}, onClick = {})
         }

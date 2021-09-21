@@ -1,5 +1,8 @@
 package ru.skillbranch.sbdelivery.screens.dish.logic
 
+import android.util.Log
+import ru.skillbranch.sbdelivery.aop.LogAspect
+import ru.skillbranch.sbdelivery.aop.doMoreClean
 import ru.skillbranch.sbdelivery.screens.dish.data.DishUiState
 import ru.skillbranch.sbdelivery.screens.dish.data.ReviewUiState
 import ru.skillbranch.sbdelivery.screens.root.logic.Eff
@@ -8,29 +11,39 @@ import ru.skillbranch.sbdelivery.screens.root.logic.ScreenState
 
 fun Set<DishFeature.Eff>.toEffs(): Set<Eff> = mapTo(HashSet(), Eff::Dish)
 
-fun DishFeature.State.reduce(
-    msg: DishFeature.Msg,
-    rootState: RootState
-): Pair<RootState, Set<Eff>> {
-    val (screenState, effs) = selfReduce(msg)
-    return rootState.changeCurrentScreen<ScreenState.Dish> { copy(state = screenState) } to effs
+fun DishFeature.State.reduce(msg: DishFeature.Msg, root: RootState): Pair<RootState, Set<Eff>> {
+    Log.v(LogAspect.tag, ">>>--------DishFeature.State.reduce()")
+    val (dishState, effs) = selfReduce(msg)
+    // Блок copy(dishState = dishState) будет выполнен на экземпляре ScreenState.Dish,
+    // который имеет свойство dishState типа DishFeature.State
+    val pair = root.updateCurrentScreenState<ScreenState.Dish> { copy(dishState = dishState) } to effs
+    val rootV = "$root".doMoreClean()
+    val msgV = "$msg".doMoreClean()
+    val pairF = "${pair.first}".doMoreClean()
+    val pairS = "${pair.second}".doMoreClean()
+    Log.v(LogAspect.tag,  "Params(reduce): [root = $rootV] [msg = $msgV] | Return Value: pairF => $pairF *** pairS => $pairS")
+    Log.v(LogAspect.tag, "<<<--------DishFeature.State.reduce()")
+    return pair
 }
 
-fun DishFeature.State.selfReduce(msg: DishFeature.Msg) =
-    when (msg) {
+fun DishFeature.State.selfReduce(msg: DishFeature.Msg): Pair<DishFeature.State, Set<Eff>> {
+    Log.v(LogAspect.tag, ">>>--------DishFeature.State.selfReduce()")
+    val pair = when (msg) {
         is DishFeature.Msg.DecrementCount -> {
             if (count <= 1) this to emptySet()
             else copy(count = count.dec()) to emptySet()
         }
 
         is DishFeature.Msg.SendReview -> {
-            val currentReviews = if(reviews is ReviewUiState.Value) reviews.list else emptyList()
+            val currentReviews =
+                if (reviews is ReviewUiState.Value) reviews.reviewList else emptyList()
             copy(
                 isReviewDialog = false,
                 reviews = ReviewUiState.ValueWithLoading(currentReviews)
             ) to setOf(DishFeature.Eff.SendReview(msg.dishId, msg.rating, msg.review)).toEffs()
         }
-
+        // Здесь msg.count - количество штук блюда, добавляемых в корзину за раз. При этом мы
+        // в стейте сбрасываем свойство count (цифру в степпере) к 1
         is DishFeature.Msg.AddToCart -> copy(count = 1) to setOf(
             DishFeature.Eff.AddToCart(msg.id, msg.count)
         ).toEffs()
@@ -44,5 +57,9 @@ fun DishFeature.State.selfReduce(msg: DishFeature.Msg) =
         is DishFeature.Msg.IncrementCount -> copy(count = count.inc()) to emptySet()
         is DishFeature.Msg.ShowReviewDialog -> copy(isReviewDialog = true) to emptySet()
         is DishFeature.Msg.HideReviewDialog -> copy(isReviewDialog = false) to emptySet()
-
     }
+    val pairV = "$pair".replace("ru.skillbranch.sbdelivery.screens.", "")
+    Log.v(LogAspect.tag,  "Params(selfReduce): [msg = $msg]| Return Value: $pairV")
+    Log.v(LogAspect.tag, "<<<--------DishFeature.State.selfReduce()")
+    return pair
+}

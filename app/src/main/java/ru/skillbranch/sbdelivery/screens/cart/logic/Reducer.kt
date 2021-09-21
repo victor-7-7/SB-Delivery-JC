@@ -1,5 +1,8 @@
 package ru.skillbranch.sbdelivery.screens.cart.logic
 
+import android.util.Log
+import ru.skillbranch.sbdelivery.aop.LogAspect
+import ru.skillbranch.sbdelivery.aop.doMoreClean
 import ru.skillbranch.sbdelivery.screens.cart.data.CartUiState
 import ru.skillbranch.sbdelivery.screens.cart.data.ConfirmDialogState
 import ru.skillbranch.sbdelivery.screens.root.logic.Eff
@@ -9,24 +12,31 @@ import ru.skillbranch.sbdelivery.screens.root.logic.ScreenState
 
 fun Set<CartFeature.Eff>.toEffs(): Set<Eff> = mapTo(HashSet(), Eff::Cart)
 
-fun CartFeature.State.reduce(
-    msg: CartFeature.Msg,
-    rootState: RootState
-): Pair<RootState, Set<Eff>> {
-    val (screenState, effs) = selfReduce(msg)
-    return rootState.changeCurrentScreen<ScreenState.Cart> { copy(state = screenState) } to effs
+fun CartFeature.State.reduce(msg: CartFeature.Msg, root: RootState): Pair<RootState, Set<Eff>> {
+    Log.v(LogAspect.tag, ">>>--------CartFeature.State.reduce()")
+    val (cartState, effs) = selfReduce(msg)
+    // Блок copy(cartState = cartState) будет выполнен на экземпляре ScreenState.Cart,
+    // который имеет свойство cartState типа CartFeature.State
+    val pair = root.updateCurrentScreenState<ScreenState.Cart> { copy(cartState = cartState) } to effs
+    val rootV = "$root".doMoreClean()
+    val msgV = "$msg".doMoreClean()
+    val pairF = "${pair.first}".doMoreClean()
+    val pairS = "${pair.second}".doMoreClean()
+    Log.v(LogAspect.tag,  "Params(reduce): [root = $rootV] [msg = $msgV] | Return Value: pairF => $pairF *** pairS => $pairS")
+    Log.v(LogAspect.tag, "<<<--------CartFeature.State.reduce()")
+    return pair
 }
 
-fun CartFeature.State.selfReduce(
-    msg: CartFeature.Msg
-): Pair<CartFeature.State, Set<Eff>> = when (msg) {
+fun CartFeature.State.selfReduce(msg: CartFeature.Msg): Pair<CartFeature.State, Set<Eff>> {
+    Log.v(LogAspect.tag, ">>>--------CartFeature.State.selfReduce()")
+    val pair = when (msg) {
         is CartFeature.Msg.DecrementCount -> this to setOf(CartFeature.Eff.DecrementItem(msg.dishId)).toEffs()
         is CartFeature.Msg.IncrementCount -> this to setOf(CartFeature.Eff.IncrementItem(msg.dishId)).toEffs()
         is CartFeature.Msg.RemoveFromCart -> copy(confirmDialog = ConfirmDialogState.Hide) to setOf(
             CartFeature.Eff.RemoveItem(msg.dishId)
         ).toEffs()
         is CartFeature.Msg.ShowConfirm -> copy(
-            confirmDialog = ConfirmDialogState.Show(msg.id,msg.title)
+            confirmDialog = ConfirmDialogState.Show(msg.id, msg.title)
         ) to emptySet()
         is CartFeature.Msg.HideConfirm -> copy(confirmDialog = ConfirmDialogState.Hide) to emptySet()
         is CartFeature.Msg.SendOrder -> copy() to setOf(CartFeature.Eff.SendOrder(msg.order)).toEffs()
@@ -36,9 +46,16 @@ fun CartFeature.State.selfReduce(
         }
 
         is CartFeature.Msg.ShowCart -> {
-            val res :Pair<CartFeature.State, Set<Eff>> = if (msg.cart.isEmpty()) copy(list = CartUiState.Empty) to emptySet()
-            else copy(list = CartUiState.Value(msg.cart)) to emptySet()
+            val res: Pair<CartFeature.State, Set<Eff>> =
+                if (msg.cart.isEmpty()) copy(uiState = CartUiState.Empty) to emptySet()
+                else copy(uiState = CartUiState.Value(msg.cart)) to emptySet()
             res
         }
     }
+    val msgV = "$msg".doMoreClean()
+    val pairV = "$pair".replace("ru.skillbranch.sbdelivery.screens.", "")
+    Log.v(LogAspect.tag,  "Params(selfReduce): [msg = $msgV] | Return Value: $pairV")
+    Log.v(LogAspect.tag, "<<<--------CartFeature.State.selfReduce()")
+    return pair
+}
 

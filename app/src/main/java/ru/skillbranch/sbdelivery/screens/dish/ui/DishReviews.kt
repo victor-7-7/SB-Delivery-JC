@@ -35,7 +35,7 @@ fun DishReviews(reviews: ReviewUiState, rating: Float, accept: (DishFeature.Msg)
         }
 
         is ReviewUiState.Value -> Reviews(
-            reviews = reviews.list,
+            reviews = reviews.reviewList,
             rating = rating,
             onAddReview = { accept(DishFeature.Msg.ShowReviewDialog) },
             modifier = Modifier

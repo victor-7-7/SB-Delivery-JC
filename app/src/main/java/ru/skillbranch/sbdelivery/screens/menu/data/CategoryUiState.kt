@@ -6,5 +6,5 @@ import java.io.Serializable
 sealed class CategoryUiState : Serializable {
     object Loading : CategoryUiState()
     object Empty : CategoryUiState()
-    data class Value(val dishes: List<CategoryItem>) : CategoryUiState()
+    data class Value(val categories: List<CategoryItem>) : CategoryUiState()
 }

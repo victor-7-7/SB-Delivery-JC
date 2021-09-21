@@ -1,5 +1,6 @@
 package ru.skillbranch.sbdelivery.screens.home.ui
 
+import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -18,6 +19,8 @@ import coil.annotation.ExperimentalCoilApi
 import ru.skillbranch.sbdelivery.screens.home.logic.HomeFeature
 import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 import ru.skillbranch.sbdelivery.R
+import ru.skillbranch.sbdelivery.aop.LogAspect
+import ru.skillbranch.sbdelivery.aop.doMoreClean
 import ru.skillbranch.sbdelivery.screens.dishes.data.DishesUiState
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 
@@ -26,6 +29,7 @@ import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 @ExperimentalComposeUiApi
 @Composable
 fun HomeScreen(state: HomeFeature.State, accept: (Msg) -> Unit) {
+    Log.w(LogAspect.tag, ">>>--------HomeScreen() Params: [state = $state]".doMoreClean())
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -102,9 +106,12 @@ fun HomeScreen(state: HomeFeature.State, accept: (Msg) -> Unit) {
             )
         }
     }
+    Log.w(LogAspect.tag, "<<<--------HomeScreen()")
 }
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
+@ExperimentalCoilApi
+@ExperimentalFoundationApi
+@ExperimentalComposeUiApi
 @Preview
 @Composable
 fun HomeScreenPreview() {

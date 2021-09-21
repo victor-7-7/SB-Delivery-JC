@@ -1,9 +1,11 @@
 package ru.skillbranch.sbdelivery.screens.dishes.logic
 
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.domain.DishItem
 import ru.skillbranch.sbdelivery.screens.dishes.data.DishesUiState
 import java.io.Serializable
 
+@LogClassMethods
 object DishesFeature {
     const val route: String = "dishes"
 
@@ -21,21 +23,22 @@ object DishesFeature {
         /** Формируем подсказки при вводе юзером символов в поисковой строке с учетом категории */
         data class FindSuggestions(val category: String, val query: String) : Eff()
     }
-
 }
+
 // Video-2 t.c. 01:56:40.
-// Стейт глобальный, потому что используется на двух экранах
+// Стейт глобальный, потому что используется на нескольких экранах
+@LogClassMethods
 data class DishesState(
     val category: String = "",
     val title: String = "",
     val input: String = "",
     val isSearch: Boolean = false,
     val suggestions: Map<String, Int> = emptyMap(),
-    val list: DishesUiState = DishesUiState.Loading,
-
-    ) : Serializable
+    val uiState: DishesUiState = DishesUiState.Loading
+) : Serializable
 
 // Мессиджи глобальные
+@LogClassMethods
 sealed class DishesMsg {
     data class SearchInput(val newInput: String) : DishesMsg()
     data class ShowDishes(val dishes: List<DishItem>) : DishesMsg()

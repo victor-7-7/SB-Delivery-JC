@@ -36,8 +36,8 @@ fun DishScreen(state: DishFeature.State, accept: (Msg) -> Unit) {
     when (state.content) {
         is DishUiState.Value -> {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                DishContent(dish = state.content.data, accept, state.count)
-                DishReviews(reviews = state.reviews, rating = state.content.data.rating, { accept(Msg.Dish(it)) })
+                DishContent(dish = state.content.dish, accept, state.count)
+                DishReviews(reviews = state.reviews, rating = state.content.dish.rating, { accept(Msg.Dish(it)) })
             }
         }
 

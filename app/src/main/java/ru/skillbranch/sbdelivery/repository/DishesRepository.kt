@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.data.db.dao.CartDao
 import ru.skillbranch.sbdelivery.data.db.dao.DishesDao
 import ru.skillbranch.sbdelivery.data.db.entity.CartItemPersist
@@ -19,7 +20,7 @@ import javax.inject.Inject
 
 interface IDishesRepository {
     suspend fun addDishToCart(id: String)
-    suspend fun removeDishFromCart(dishId: String)
+    suspend fun decrementOrRemoveDishFromCart(dishId: String)
     suspend fun cartCount(): Int
     suspend fun findSuggestions(category: String, query: String): Flow<Map<String, Int>>
     suspend fun searchDishes(category: String, query: String): Flow<List<DishItem>>
@@ -34,6 +35,7 @@ interface IDishesRepository {
     suspend fun syncRecommended(ids: List<String>): List<DishItem>
 }
 
+@LogClassMethods
 class DishesRepository @Inject constructor(
     private val api: RestService,
     private val dishesDao: DishesDao,
@@ -47,7 +49,6 @@ class DishesRepository @Inject constructor(
             dishesDao.searchDishesByTitle(ids, query)
                 .map { dv -> dv.map { it.toDishItem() } }
         }
-
     }
 
     override suspend fun findDishesByCategory(category: String): Flow<List<DishItem>> {
@@ -81,19 +82,36 @@ class DishesRepository @Inject constructor(
 
     override suspend fun addDishToCart(id: String) {
         val count = cartDao.dishCount(id) ?: 0
+        // Если в корзине уже есть такое блюдо, то просто увеличиваем
+        // на 1 количество штук этого блюда в корзине
         if (count > 0) cartDao.updateItemCount(id, count.inc())
+        // Если в корзине такого блюда еще не было, то добавляем его
         else cartDao.addItem(CartItemPersist(dishId = id))
     }
 
-    override suspend fun removeDishFromCart(dishId: String) {
-        val count = cartDao.dishCount(dishId) ?: 0
+    override suspend fun decrementOrRemoveDishFromCart(dishId: String) {
+        // Здесь count будет null только в случае невалидного dishId,
+        // так как дать команду на удаление юзер может только для уже
+        // добавленного в корзину блюда. В остальных случаях count >= 1
+        val count = cartDao.dishCount(dishId) ?: return
+        // Когда в корзине такого блюда - 2 шт и более, то просто
+        // делаем декремент количества штук этого блюда
         if (count > 1) cartDao.decrementItemCount(dishId)
+        // Если такое блюдо в единственном числе, то удаляем его из корзины
         else cartDao.removeItem(dishId)
     }
 
     override suspend fun cartCount(): Int = cartDao.cartCount() ?: 0
 
-    override suspend fun getRecommended(): List<String> = api.getRecommended().body()!!
+    /** Получаем список айдишников рекомендуемых блюд из сети */
+    override suspend fun getRecommended(): List<String> {
+        val ids = mutableListOf<String>()
+        val resp = api.getRecommended()
+        if (resp.isSuccessful) {
+            ids.addAll(resp.body()!!)
+        }
+        return ids
+    }
 
     override suspend fun syncRecommended(ids: List<String>): List<DishItem> {
         val dishes = mutableListOf<DishRes>()
@@ -124,6 +142,7 @@ class DishesRepository @Inject constructor(
         .map { dv -> dv.map { it.toDishItem() } }
 
     private fun toSuggestions(list: List<DishItem>, query: String) = list
+        // todo: Все ли тут чисто?
         .map { it.title.replace(Regex("[.,!?\"-]"), "") }
         .flatMap { it.split(" ") }
         .filter { it.contains(query, true) }

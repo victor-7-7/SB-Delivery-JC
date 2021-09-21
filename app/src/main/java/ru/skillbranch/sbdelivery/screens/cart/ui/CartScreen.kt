@@ -1,5 +1,6 @@
 package ru.skillbranch.sbdelivery.screens.cart.ui
 
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -13,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.annotation.ExperimentalCoilApi
+import ru.skillbranch.sbdelivery.aop.LogAspect
 import ru.skillbranch.sbdelivery.screens.cart.logic.CartFeature
 import ru.skillbranch.sbdelivery.screens.cart.data.CartUiState
 import ru.skillbranch.sbdelivery.screens.cart.data.ConfirmDialogState
@@ -21,16 +23,15 @@ import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 @ExperimentalCoilApi
 @Composable
 fun CartScreen(state: CartFeature.State, accept: (Msg) -> Unit) {
-
-
-    when (state.list) {
+    Log.w(LogAspect.tag, ">>>--------CartScreen() Params: [state = $state]")
+    when (state.uiState) {
         is CartUiState.Value -> {
-            Column() {
+            Column {
                 LazyColumn(
                     contentPadding = PaddingValues(0.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     content = {
-                        val items = state.list.dishes
+                        val items = state.uiState.dishes
                         items(items = items, key = { it.id }) {
                             CartListItem(it,
                                 onProductClick = { dishId: String, title: String ->
@@ -49,23 +50,25 @@ fun CartScreen(state: CartFeature.State, accept: (Msg) -> Unit) {
                                         .also(accept)
                                 },
                                 onRemove = { dishId, title ->
+                                    Log.w(LogAspect.tag, "CartListItem.onRemove() click")
+                                    // Предлагаем юзеру подтвердить удаление из корзины
                                     CartFeature.Msg.ShowConfirm(dishId, title)
                                         .let(Msg::Cart)
                                         .also(accept)
                                 }
                             )
                         }
-
                     },
                     modifier = Modifier.weight(1f)
                 )
+
                 Column(
                     modifier = Modifier
                         .padding(16.dp),
                     verticalArrangement = Arrangement.Bottom
                 ) {
                     Row() {
-                        val total = state.list.dishes.sumBy { it.count * it.price }
+                        val total = state.uiState.dishes.sumOf { it.count * it.price }
                         Text(
                             "Итого",
                             fontSize = 24.sp,
@@ -80,12 +83,12 @@ fun CartScreen(state: CartFeature.State, accept: (Msg) -> Unit) {
                             color = MaterialTheme.colors.secondary
                         )
                     }
+
                     Spacer(modifier = Modifier.height(24.dp))
+
                     Button(
                         onClick = {
-                            val order = state.list.dishes
-                                .map { it.id to it.count }
-                                .toMap()
+                            val order = state.uiState.dishes.associate { it.id to it.count }
                             CartFeature.Msg.SendOrder(order)
                                 .let(Msg::Cart)
                                 .also(accept)
@@ -104,6 +107,7 @@ fun CartScreen(state: CartFeature.State, accept: (Msg) -> Unit) {
             }
 
         }
+
         is CartUiState.Empty -> Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxSize()
@@ -120,7 +124,11 @@ fun CartScreen(state: CartFeature.State, accept: (Msg) -> Unit) {
     }
 
     if (state.confirmDialog is ConfirmDialogState.Show) {
+        Log.w(LogAspect.tag, ">>>--------Show Alert Dialog: [dishId = ${state.confirmDialog.id}] [dishTitle = ${state.confirmDialog.title}]")
         AlertDialog(
+            // onDismissRequest -> Executes when the user tries to dismiss the Dialog
+            // by clicking outside or pressing the back button. This is not called
+            // when the dismiss button is clicked
             onDismissRequest = {
                 CartFeature.Msg.HideConfirm
                     .let(Msg::Cart)
@@ -153,8 +161,8 @@ fun CartScreen(state: CartFeature.State, accept: (Msg) -> Unit) {
                         Text("Да", color = MaterialTheme.colors.secondary)
                     }
                 }
-
             }
         )
     }
+    Log.w(LogAspect.tag, "<<<--------CartScreen()")
 }

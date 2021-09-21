@@ -96,7 +96,7 @@ fun MenuGridPreview() {
     AppTheme {
         LazyGrid(
             items = items,
-            cols = 3,
+            itemsInRow = 3,
             cellsPadding = 16.dp
         ) {
             MenuItem(it) { }

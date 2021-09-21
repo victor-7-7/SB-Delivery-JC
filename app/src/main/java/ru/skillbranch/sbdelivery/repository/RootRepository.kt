@@ -1,6 +1,8 @@
 package ru.skillbranch.sbdelivery.repository
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.data.db.dao.CartDao
 import ru.skillbranch.sbdelivery.data.db.dao.CategoriesDao
 import ru.skillbranch.sbdelivery.data.db.dao.DishesDao
@@ -13,6 +15,7 @@ import ru.skillbranch.sbdelivery.data.toDishPersist
 import javax.inject.Inject
 
 interface IRootRepository {
+    @ExperimentalCoroutinesApi
     fun cartCount(): Flow<Int>
     suspend fun isEmptyDishes(): Boolean
     suspend fun syncDishes()
@@ -20,17 +23,22 @@ interface IRootRepository {
     suspend fun removeDishFromCart(dishId: String)
 }
 
+@LogClassMethods
 class RootRepository @Inject constructor(
     private val api: RestService,
     private val cartDao: CartDao,
     private val dishesDao: DishesDao,
     private val categoriesDao: CategoriesDao
 ) : IRootRepository {
+
+    @ExperimentalCoroutinesApi
     override fun cartCount() = cartDao.cartCountFlow()
         .flatMapLatest { flowOf(it ?: 0) }
         .distinctUntilChanged()
 
     override suspend fun isEmptyDishes(): Boolean = dishesDao.dishesCounts() == 0
+
+    suspend fun isEmptyCategories(): Boolean = categoriesDao.categoriesCounts() == 0
 
     override suspend fun syncDishes() {
         val dishes = mutableListOf<DishRes>()
@@ -45,8 +53,6 @@ class RootRepository @Inject constructor(
         dishes.map { it.toDishPersist() }
             .also { dishesDao.insertDishes(it) }
     }
-
-    suspend fun isEmptyCategories(): Boolean = categoriesDao.categoriesCounts() == 0
 
     suspend fun syncCategories() = api.getCategories()
             .map { it.toCategoryPersist() }
@@ -66,6 +72,4 @@ class RootRepository @Inject constructor(
 
     suspend fun insertFavorite(id: String) = dishesDao.addToFavorite(DishLikedPersist(id))
     suspend fun removeFavorite(id: String) = dishesDao.removeFromFavorite(id)
-
-
 }

@@ -5,7 +5,9 @@ import coil.Coil
 import coil.ImageLoader
 import coil.decode.SvgDecoder
 import dagger.hilt.android.HiltAndroidApp
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 
+@LogClassMethods
 @HiltAndroidApp
 class App : Application() {
     override fun onCreate() {

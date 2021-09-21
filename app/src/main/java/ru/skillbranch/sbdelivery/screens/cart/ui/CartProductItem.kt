@@ -39,9 +39,11 @@ fun CartListItem(
     onRemove: (dishId: String, title:String) -> Unit,
 ) {
     Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp)) {
-        ConstraintLayout() {
+        ConstraintLayout {
 
             val (title, poster, price, stepper) = createRefs()
+
+            // https://google.github.io/accompanist/coil/
             val painter = rememberImagePainter(
                 data = dish.image,
                 builder = {
@@ -50,10 +52,12 @@ fun CartListItem(
                     error(R.drawable.img_empty_place_holder)
                 }
             )
+
             Image(
                 painter  = painter,
                 contentDescription = dish.title,
-                contentScale = if(painter.state is ImagePainter.State.Success) ContentScale.Crop else ContentScale.Inside,
+                contentScale = if(painter.state is ImagePainter.State.Success) ContentScale.Crop
+                                else ContentScale.Inside,
                 modifier = Modifier
                     .height(80.dp)
                     .aspectRatio(1f)
@@ -65,6 +69,7 @@ fun CartListItem(
                     }
                     .clip(RoundedCornerShape(8.dp))
                 )
+
             Text(
                 fontSize = 18.sp,
                 color = MaterialTheme.colors.onPrimary,
@@ -89,7 +94,9 @@ fun CartListItem(
                     .constrainAs(stepper) {
                         start.linkTo(poster.end, margin = 16.dp)
                         bottom.linkTo(poster.bottom)
-                    })
+                    }
+            )
+
             Text(
                 fontSize = 18.sp,
                 color = MaterialTheme.colors.secondary,
@@ -136,9 +143,11 @@ fun CartStepper(
                 .clip(RoundedCornerShape(4.dp)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Декремент мы можем делать только когда данное блюдо
+            // присутствует в корзине в количестве 2 шт и больше
             if(value > 1){
                 IconButton(
-                    onClick = { onDecrement?.invoke() },
+                    onClick = { onDecrement.invoke() },
                     content = {
                         Icon(
                             modifier = Modifier.size(14.dp),
@@ -165,8 +174,9 @@ fun CartStepper(
                 color = MaterialTheme.colors.secondary,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp)
             )
+
             IconButton(
-                onClick = { onIncrement?.invoke() },
+                onClick = { onIncrement.invoke() },
                 content = {
                     Icon(
                         modifier = Modifier.size(14.dp),
@@ -188,6 +198,8 @@ fun CartStepper(
 
         }
 
+        // Удалять блюдо из корзины мы можем только когда оно
+        // присутствует в корзине в количестве ровно 1 шт
         if(value == 1 ){
             Spacer(modifier = Modifier.width(16.dp))
             IconButton(

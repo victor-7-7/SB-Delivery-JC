@@ -1,57 +1,60 @@
 package ru.skillbranch.sbdelivery.screens.dish.logic
 
-import android.util.Log
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 import ru.skillbranch.sbdelivery.repository.DishRepository
 import ru.skillbranch.sbdelivery.screens.root.logic.Eff
-import ru.skillbranch.sbdelivery.screens.root.logic.IEffectHandler
+import ru.skillbranch.sbdelivery.screens.root.logic.IEffHandler
 import javax.inject.Inject
 import kotlin.coroutines.coroutineContext
 
+@LogClassMethods
 class DishEffHandler @Inject constructor(
-    private val repository: DishRepository,
+    private val dishRepo: DishRepository,
     private val notifyChanel: Channel<Eff.Notification>,
     override var localJob: Job
-) : IEffectHandler<DishFeature.Eff, Msg> {
+) : IEffHandler<DishFeature.Eff, Msg> {
 
     private val errHandler = CoroutineExceptionHandler{_, t ->
         t.printStackTrace()
         t.message?.let { notifyChanel.trySend(Eff.Notification.Error(it)) }
     }
 
-    override suspend fun handle(eff: DishFeature.Eff, commit: (Msg) -> Unit) {
+    override suspend fun handle(effect: DishFeature.Eff, commit: (Msg) -> Unit) {
+
         CoroutineScope(coroutineContext + localJob + errHandler).launch {
-            when (eff) {
+            when (effect) {
                 is DishFeature.Eff.LoadDish -> {
-                    repository.findDish(eff.dishId)
+                    dishRepo.findDish(effect.dishId)
                         .map(DishFeature.Msg::ShowDish)
                         .map(Msg::Dish)
                         .collect { commit(it) }
                 }
 
                 is DishFeature.Eff.AddToCart -> {
-                    repository.addToCart(eff.id, eff.count)
-                    repository.cartCount()
+                    dishRepo.addToCart(effect.id, effect.count)
+                    dishRepo.cartCount()
                         .let(Msg::UpdateCartCount)
                         .also(commit)
-                    notifyChanel.send(Eff.Notification.Text("В корзину добавлено ${eff.count} товаров"))
+                    notifyChanel.send(Eff.Notification.Text("В корзину добавлено ${effect.count} товаров"))
                 }
 
                 is DishFeature.Eff.LoadReviews -> {
-                    repository.loadReviews(eff.dishId)
+                    dishRepo.loadReviews(effect.dishId)
+                        // todo: А если список отзывов пустой???
                         .let(DishFeature.Msg::ShowReviews)
                         .let(Msg::Dish)
                         .also(commit)
                 }
 
                 is DishFeature.Eff.SendReview -> {
-                    val review = repository.sendReview(eff.id, eff.rating, eff.review)
-
-                    repository.loadReviews(eff.id).plus(review)
+                    val review = dishRepo.sendReview(effect.id, effect.rating, effect.review)
+                    // todo: А разве уже отправленный на сервер отзыв не будет загружен с сервера???
+                    dishRepo.loadReviews(effect.id).plus(review)
                         .let(DishFeature.Msg::ShowReviews)
                         .let(Msg::Dish)
                         .also(commit)
@@ -59,7 +62,6 @@ class DishEffHandler @Inject constructor(
                 }
             }
         }
-
     }
 }
 

@@ -1,5 +1,6 @@
 package ru.skillbranch.sbdelivery.screens.components
 
+import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -17,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.skillbranch.sbdelivery.R
+import ru.skillbranch.sbdelivery.aop.LogAspect
 import ru.skillbranch.sbdelivery.domain.User
 import ru.skillbranch.sbdelivery.screens.cart.logic.CartFeature
 import ru.skillbranch.sbdelivery.screens.favorites.logic.FavoriteFeature
@@ -47,6 +49,8 @@ fun NavigationDrawer(
     cartCount: Int = 0,
     onSelect: (String) -> Unit
 ) {
+    Log.w(LogAspect.tag, ">>>--------NavigationDrawer() Params: [currentRoute = $currentRoute]")
+
     Column(modifier = modifier.background(color = MaterialTheme.colors.surface)) {
         user?.let {
             Box(
@@ -86,8 +90,8 @@ fun NavigationDrawer(
         }
 
         menuItems.forEach { menuItem ->
-
             val isSelected = currentRoute == menuItem.route
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -98,13 +102,16 @@ fun NavigationDrawer(
                     .then(if (isSelected) Modifier.background(MaterialTheme.colors.secondary) else Modifier)
             ) {
                 Spacer(modifier = Modifier.width(20.dp))
+
                 Icon(
                     tint = if (isSelected) MaterialTheme.colors.onSecondary else MaterialTheme.colors.secondary,
                     painter = painterResource(id = menuItem.icon),
                     contentDescription = menuItem.title,
                     modifier = Modifier.size(24.dp)
                 )
+
                 Spacer(modifier = Modifier.width(30.dp))
+
                 Text(
                     text = menuItem.title,
                     style = MaterialTheme.typography.subtitle2
@@ -112,6 +119,7 @@ fun NavigationDrawer(
 
                 if (menuItem.route == CartFeature.route && cartCount > 0) {
                     Spacer(modifier = Modifier.weight(1f))
+
                     Text(
                         text = "+$cartCount",
                         fontWeight = FontWeight.Bold,
@@ -122,6 +130,7 @@ fun NavigationDrawer(
 
                 if (menuItem.route == "notifications" && notificationCount > 0) {
                     Spacer(modifier = Modifier.weight(1f))
+
                     Text(
                         text = "+$notificationCount",
                         fontWeight = FontWeight.Bold,
@@ -131,28 +140,34 @@ fun NavigationDrawer(
                 }
             }
         }
+
         Spacer(modifier = Modifier.weight(1f))
+
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .height(44.dp)
                 .fillMaxWidth()
+                .clickable { /*TODO*/ onSelect("about") }
         ) {
             Spacer(modifier = Modifier.width(20.dp))
+
             Icon(
                 tint = MaterialTheme.colors.secondary,
                 painter = painterResource(id = R.drawable.ic_about),
                 contentDescription = "О приложении",
                 modifier = Modifier.size(24.dp)
             )
+
             Spacer(modifier = Modifier.width(30.dp))
+
             Text(
                 text = "О приложении",
                 style = MaterialTheme.typography.subtitle2
             )
         }
-
     }
+    Log.w(LogAspect.tag, "<<<--------NavigationDrawer()")
 }
 
 @Preview

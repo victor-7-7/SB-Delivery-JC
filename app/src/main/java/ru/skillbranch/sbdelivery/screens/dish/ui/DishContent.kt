@@ -29,7 +29,6 @@ import coil.compose.ImagePainter
 import coil.compose.rememberImagePainter
 import coil.size.Scale
 import ru.skillbranch.sbdelivery.R
-import ru.skillbranch.sbdelivery.data.db.entity.DishDV
 import ru.skillbranch.sbdelivery.domain.Dish
 import ru.skillbranch.sbdelivery.screens.dish.logic.DishFeature
 import ru.skillbranch.sbdelivery.screens.root.logic.Msg
@@ -41,6 +40,7 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
     ConstraintLayout {
 
         val (title, poster, description, price, addBtn, favorite, sale) = createRefs()
+
         val painter = rememberImagePainter(
             data = dish.image,
             builder = {
@@ -50,6 +50,7 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
                 scale(Scale.FILL)
             }
         )
+
         Image(
             painter = painter,
             contentDescription = dish.title,
@@ -65,6 +66,7 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
                 .aspectRatio(1.44f)
 
         )
+
         IconButton(
             onClick = { accept(Msg.ToggleLike(dish.id, !dish.isFavorite)) },
             modifier = Modifier.constrainAs(favorite) {
@@ -78,6 +80,7 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
                     contentDescription = "is favorite"
                 )
             })
+
         if (dish.oldPrice != null) {
             Box(contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -99,6 +102,7 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
             }
 
         }
+
         Text(
             style = MaterialTheme.typography.h5,
             text = dish.title,
@@ -111,6 +115,7 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
                 }
 
         )
+
         Text(
             text = dish.description,
             style = MaterialTheme.typography.body1,
@@ -123,7 +128,6 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
                     width = Dimension.preferredWrapContent
                 }
         )
-
 
         DishPrice(price = dish.price, oldPrice = dish.oldPrice,
             count = count,
@@ -222,6 +226,7 @@ fun Stepper(
             color = MaterialTheme.colors.secondary,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp)
         )
+
         IconButton(
             onClick = { onIncrement() },
             content = {
@@ -248,7 +253,7 @@ fun Stepper(
 fun DishPrice(
     price: Int,
     modifier: Modifier = Modifier,
-    count: Int = 1,
+    count: Int = 1, // Количество штук блюда, добавляемых в корзину за раз
     oldPrice: Int? = null,
     fontSize: Int = 24,
     onIncrement: () -> Unit,
@@ -266,17 +271,20 @@ fun DishPrice(
             Spacer(modifier = Modifier.width(8.dp))
 
         }
+
         Text(
             text = "${price * count} Р",
             color = MaterialTheme.colors.secondary,
             style = TextStyle(fontWeight = FontWeight.Bold),
             fontSize = fontSize.sp
         )
+
         Spacer(
             modifier = Modifier
                 .defaultMinSize(minWidth = 16.dp)
                 .weight(1f)
         )
+
         Stepper(value = count, onIncrement = onIncrement, onDecrement = onDecrement)
     }
 }
@@ -297,6 +305,7 @@ fun PricePreview() {
     }
 }
 
+@ExperimentalCoilApi
 @Preview
 @Composable
 fun ContentPreview() {

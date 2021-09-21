@@ -6,19 +6,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.screens.root.logic.*
 import javax.inject.Inject
 
+@LogClassMethods
+@FlowPreview
 @ExperimentalCoroutinesApi
 @HiltViewModel
-class RootViewModel
-@Inject constructor(
+class RootViewModel @Inject constructor(
     private val handle: SavedStateHandle,
-    private val dispatcher: EffectDispatcher
+    private val dispatcher: EffDispatcher
 ) : ViewModel() {
     private val rootFeature: RootFeature = RootFeature(handle.get<RootState>("state"))
 
-    val state
+    val stateFlow
         get() = rootFeature.state
 
     val commands
@@ -28,8 +31,11 @@ class RootViewModel
         get() = dispatcher.notifications
 
     init {
-        Log.e("RootViewModel", "${handle.get<RootState>("state")}")
-        rootFeature.listen(viewModelScope, dispatcher, handle.get<RootState>("state"))
+        // При запуске приложения метод get вернет null
+        val initState = handle.get<RootState>("state")
+        Log.e("XXX", "RootViewModel. initState: $initState")
+        // Собираем реактивную систему
+        rootFeature.listen(viewModelScope, dispatcher, initState)
     }
 
     fun navigate(cmd: NavCmd) {
@@ -41,8 +47,9 @@ class RootViewModel
     }
 
     fun saveState(){
-        handle.set("state", state.value)
-        Log.e("RootViewModel", "Save state ${handle.get<RootState>("state")}")
+        val state = stateFlow.value
+        handle.set("state", state)
+        Log.e("XXX", "RootViewModel. Save state: $state")
     }
 
 }

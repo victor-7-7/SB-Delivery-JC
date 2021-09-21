@@ -1,9 +1,10 @@
 package ru.skillbranch.sbdelivery.screens.menu.logic
 
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.domain.CategoryItem
 import java.io.Serializable
 
-
+@LogClassMethods
 object MenuFeature {
     const val route: String = "menu"
 

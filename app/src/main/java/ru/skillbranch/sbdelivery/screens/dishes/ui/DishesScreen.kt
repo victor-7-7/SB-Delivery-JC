@@ -1,5 +1,6 @@
 package ru.skillbranch.sbdelivery.screens.dishes.ui
 
+import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -12,6 +13,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil.annotation.ExperimentalCoilApi
 import ru.skillbranch.sbdelivery.R
+import ru.skillbranch.sbdelivery.aop.LogAspect
+import ru.skillbranch.sbdelivery.aop.doMoreClean
 import ru.skillbranch.sbdelivery.screens.components.LazyGrid
 import ru.skillbranch.sbdelivery.screens.components.items.ProductItem
 import ru.skillbranch.sbdelivery.screens.dishes.data.DishesUiState
@@ -23,14 +26,15 @@ import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 @ExperimentalComposeUiApi
 @Composable
 fun DishesScreen(state: DishesState, accept: (Msg) -> Unit) {
+    Log.w(LogAspect.tag, ">>>--------DishesScreen() Params: [state = $state]".doMoreClean())
 
-    when (state.list) {
-        is DishesUiState.Value -> LazyGrid(items = state.list.dishes) { dish ->
+    when (state.uiState) {
+        is DishesUiState.Value -> LazyGrid(items = state.uiState.dishes) { dish ->
             ProductItem(
                 dish = dish,
-                onToggleLike = { accept(Msg.ToggleLike(it.id, !it.isFavorite)) },
-                onAddToCart = { accept(Msg.AddToCart(it.id, it.title)) },
-                onClick = { accept(Msg.ClickDish(it.id, it.title)) },
+                onToggleLike = { accept(Msg.ToggleLike(dish.id, !dish.isFavorite)) },
+                onAddToCart = { accept(Msg.AddToCart(dish.id, dish.title)) },
+                onClick = { accept(Msg.ClickDish(dish.id, dish.title)) },
             )
         }
 
@@ -60,6 +64,7 @@ fun DishesScreen(state: DishesState, accept: (Msg) -> Unit) {
             TODO()
         }
     }
+    Log.w(LogAspect.tag, "<<<--------DishesScreen()")
 }
 
 

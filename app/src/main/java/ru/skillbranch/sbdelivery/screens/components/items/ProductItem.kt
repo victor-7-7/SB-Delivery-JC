@@ -42,8 +42,10 @@ fun ProductItem(
         .clickable { onClick(dish) }
     ) {
         ConstraintLayout {
+
             val (fab, title, poster, price, sale, favorite) = createRefs()
 
+            // https://google.github.io/accompanist/coil/
             val painter = rememberImagePainter(
                 data = dish.image,
                 builder = {
@@ -148,6 +150,7 @@ fun ProductItem(
 }
 
 @Preview
+@ExperimentalCoilApi
 @Composable
 fun ProductItemPreview() {
     AppTheme {

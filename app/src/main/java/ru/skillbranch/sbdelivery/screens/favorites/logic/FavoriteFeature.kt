@@ -1,7 +1,8 @@
 package ru.skillbranch.sbdelivery.screens.favorites.logic
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.screens.dishes.logic.DishesState
 
-
+@LogClassMethods
 object FavoriteFeature {
     const val route: String = "favorites"
 

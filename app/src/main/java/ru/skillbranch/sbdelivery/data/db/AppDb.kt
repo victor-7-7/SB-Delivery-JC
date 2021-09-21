@@ -8,7 +8,11 @@ import ru.skillbranch.sbdelivery.data.db.dao.CategoriesDao
 import ru.skillbranch.sbdelivery.data.db.dao.DishesDao
 import ru.skillbranch.sbdelivery.data.db.entity.*
 
-@Database(entities = [DishPersist::class, CartItemPersist::class, DishLikedPersist::class, CategoryPersist::class], views = [CartItemDV::class, DishItemDV::class, CategoryItemDV::class, DishDV::class], version = AppDb.DATABASE_VERSION, exportSchema = false)
+@Database(
+    entities = [DishPersist::class, CartItemPersist::class, DishLikedPersist::class, CategoryPersist::class],
+    views = [CartItemDV::class, DishItemDV::class, CategoryItemDV::class, DishDV::class],
+    version = AppDb.DATABASE_VERSION, exportSchema = false
+)
 abstract class AppDb : RoomDatabase() {
     companion object {
         const val DATABASE_NAME = BuildConfig.APPLICATION_ID + ".db"

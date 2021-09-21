@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.debounce
@@ -116,6 +117,7 @@ fun CartButton(cartCount: Int, onCart: () -> Unit) {
 }
 
 @ExperimentalComposeUiApi
+@FlowPreview
 @Composable
 fun DishesToolbar(
     title: String,
@@ -133,7 +135,7 @@ fun DishesToolbar(
     // Video-2 t.c. 01:54:00. Лямбда запускается всякий раз, когда меняется ключ key1
     LaunchedEffect(key1 = state.isSearch) {
         if (state.isSearch) {
-            Log.e("Toolbar", "launch collect user input for suggestions")
+            Log.e("XXX", "Toolbar. Launch collect user input for suggestions")
             launch {
                 inputFlow
                     .debounce(500)
@@ -180,7 +182,7 @@ fun SearchToolbar(
     onDrawer: () -> Unit
 ) {
     val dispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
-    Column() {
+    Column {
         TopAppBar(
             navigationIcon = {
                 if (!canBack) {
@@ -335,7 +337,7 @@ private fun CustomSearchField(
                 keyboardActions = KeyboardActions(
                     onSearch = {
                         onSubmit?.invoke(input)
-                        keyboardController?.hideSoftwareKeyboard()
+                        keyboardController?.hide()
                     },
                 ),
             )
@@ -344,6 +346,7 @@ private fun CustomSearchField(
 }
 
 @ExperimentalComposeUiApi
+@FlowPreview
 @Preview
 @Composable
 fun IdleToolbarPreview() {
@@ -354,6 +357,7 @@ fun IdleToolbarPreview() {
 }
 
 @ExperimentalComposeUiApi
+@FlowPreview
 @Preview
 @Composable
 fun SearchToolbarPreview() {
@@ -371,6 +375,7 @@ fun SearchToolbarPreview() {
 }
 
 @ExperimentalComposeUiApi
+@FlowPreview
 @Preview
 @Composable
 fun SuggestionsToolbarPreview() {

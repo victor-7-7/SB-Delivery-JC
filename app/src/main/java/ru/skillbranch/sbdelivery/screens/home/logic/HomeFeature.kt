@@ -1,9 +1,10 @@
 package ru.skillbranch.sbdelivery.screens.home.logic
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.domain.DishItem
 import ru.skillbranch.sbdelivery.screens.dishes.data.DishesUiState
 import java.io.Serializable
 
-
+@LogClassMethods
 object HomeFeature {
     const val route: String = "home"
 

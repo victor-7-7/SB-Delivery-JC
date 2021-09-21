@@ -1,5 +1,6 @@
 package ru.skillbranch.sbdelivery.screens.root.ui
 
+import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,8 +14,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import ru.skillbranch.sbdelivery.aop.LogAspect
+import ru.skillbranch.sbdelivery.aop.doMoreClean
 import ru.skillbranch.sbdelivery.screens.cart.ui.CartScreen
 import ru.skillbranch.sbdelivery.screens.components.DefaultToolbar
 import ru.skillbranch.sbdelivery.screens.components.DishesToolbar
@@ -32,8 +36,10 @@ import java.util.*
 @ExperimentalCoilApi
 @ExperimentalFoundationApi
 @ExperimentalComposeUiApi
+@FlowPreview
 @Composable
 fun RootScreen(vm: RootViewModel) {
+    Log.w(LogAspect.tag, ">>>--------RootScreen() Params: [vm = RootViewModel]")
     val scaffoldState = rememberScaffoldState()
     val scope = rememberCoroutineScope()
 
@@ -56,7 +62,7 @@ fun RootScreen(vm: RootViewModel) {
         },
         content = { ContentHost(vm) },
         drawerContent = {
-            val state = vm.state.collectAsState().value
+            val state = vm.stateFlow.collectAsState().value
             NavigationDrawer(
                 currentRoute = state.currentRoute,
                 cartCount = state.cartCount,
@@ -98,33 +104,44 @@ fun RootScreen(vm: RootViewModel) {
                 })
         },
     )
+    Log.w(LogAspect.tag, "<<<--------RootScreen()")
 }
 
 @ExperimentalCoroutinesApi
+@FlowPreview
 private suspend fun renderNotification(
     notification: Eff.Notification,
     scaffoldState: ScaffoldState,
     vm: RootViewModel
 ) {
+    Log.w(LogAspect.tag, ">>>--------RootScreen.renderNotification()")
+    // В компоузе метод showSnackbar показывает бар и затем возвращает результат
+    // SnackbarResult.Dismissed (если истек таймаут или юзер смахнул снэкбар)
+    // или SnackbarResult.ActionPerformed (если юзер тапнул кнопку экшн)
     val result = when (notification) {
+        is Eff.Notification.Text -> {
+            Log.w(LogAspect.tag, "Show Text Notification. Snackbar: [message = ${notification.message}]")
+            scaffoldState.snackbarHostState.showSnackbar(notification.message)
+        }
+        is Eff.Notification.Action -> {
+            val (message, label) = notification
+            Log.w(LogAspect.tag, "Show Action Notification. Snackbar: [message = $message] [actionLabel = $label]")
+            scaffoldState.snackbarHostState.showSnackbar(message, label)
+        }
         is Eff.Notification.Error -> {
             val (message, label) = notification
             scaffoldState.snackbarHostState.showSnackbar(message, label)
         }
-        is Eff.Notification.Action -> {
-            val (message, label) = notification
-            scaffoldState.snackbarHostState.showSnackbar(message, label)
-        }
-        is Eff.Notification.Text -> scaffoldState.snackbarHostState.showSnackbar(
-            notification.message
-        )
     }
 
     when (result) {
         SnackbarResult.ActionPerformed -> {
             when (notification) {
+                is Eff.Notification.Action -> {
+                    Log.w(LogAspect.tag, "Action Notification Result: accept [action = ${notification.action}]")
+                    vm.accept(notification.action)
+                }
                 is Eff.Notification.Error -> notification.action?.let(vm::accept)
-                is Eff.Notification.Action -> vm.accept(notification.action)
                 else -> { /*  no action needed */
                 }
             }
@@ -133,73 +150,113 @@ private suspend fun renderNotification(
             /* dismissed, no action needed */
         }
     }
+    Log.w(LogAspect.tag, "<<<--------RootScreen.renderNotification()")
 }
 
 @Composable
 fun Navigation(
-    currentScreen: ScreenState,
+    currScrSt: ScreenState,
     modifier: Modifier = Modifier,
     content: @Composable (ScreenState) -> Unit
 ) {
+    Log.w(LogAspect.tag, ">>>--------Navigation() Params: [currScrSt = $currScrSt]".doMoreClean())
+    // Как бы "локальная" переменная функции. На самом деле ее значение
+    // будет восстановлено при вызове функции в то значение, которое она
+    // имела при предыдущем вызове функции
     val restorableStateHolder = rememberSaveableStateHolder()
 
     Box(modifier) {
-        restorableStateHolder.SaveableStateProvider(currentScreen.route + currentScreen.title) {
-            content(currentScreen)
+        // SaveableStateProvider ->
+        // Put your content associated with a key inside the content.
+        // This will automatically save all the states defined with
+        // rememberSaveable before disposing the content and will restore
+        // the states when you compose with this key again
+        restorableStateHolder.SaveableStateProvider(key = currScrSt.route + currScrSt.title) {
+            // Построенное в лямбде content-представление Composable, будет
+            // закешировано в restorableStateHolder с ключом key при уходе с экрана
+            content(currScrSt)
         }
     }
+    Log.w(LogAspect.tag, "<<<--------Navigation()")
 }
 
 @ExperimentalCoroutinesApi
 @ExperimentalCoilApi
 @ExperimentalComposeUiApi
 @ExperimentalFoundationApi
+@FlowPreview
 @Composable
 fun ContentHost(vm: RootViewModel) {
-    val state: RootState by vm.state.collectAsState()
-    val screen: ScreenState = state.current
-    Navigation(screen, Modifier.fillMaxSize()) { currentScreen ->
-        when (currentScreen) {
+    Log.w(LogAspect.tag, ">>>--------ContentHost() Params: [vm = RootViewModel]")
+    // collectAsState => Collects values from this StateFlow and represents its
+    // latest value via State. The StateFlow.value is used as an initial value.
+    // Every time there would be new value posted into the StateFlow the returned
+    // State will be updated causing recomposition of every State.value usage
+    val state: RootState by vm.stateFlow.collectAsState()
+    val screenState: ScreenState = state.currentScrSt
+    // При возврате на предыдущий скрин, если его стейт не изменился, то фреймворк
+    // подставит уже построенный ранее Composable. А если изменилось свойство Х
+    // стейта, то фреймворк перерисует только тот компонент лейаута в Composable,
+    // на который свойство Х влияет
+    Navigation(currScrSt = screenState, modifier = Modifier.fillMaxSize()) { currScrSt ->
+        // Здесь формируется @Composable представление контент-хоста. На этот блок кода
+        // ссылается параметр content в функции Navigation()
+        when (currScrSt) {
+            // В зависимости от типа скринстейта выбираем соответствующий композбл и
+            // передаем в него соответствующий ему стейт (напр - DishesFeature.State) и
+            // лямбду (под именем accept), принимающую мессиджи из соответствующей группы
+            // (напр - из DishesFeature.Msg) или рутовые мессиджи. Эта лямбда будет вызвана
+            // внутри соотв композбла. Например, в DishesScreen она будет вызвана по клику
+            // на блюде так: onClick = { accept(Msg.ClickDish(dish.id, dish.title)) }.
+            // Это приведет к тому, что будет вызван метод accept() вьюмодели с
+            // передачей в него мессиджа Msg.ClickDish и заработает реактивщина
             is ScreenState.Dishes -> DishesScreen(
-                currentScreen.state,
+                currScrSt.dishesState,
                 vm::accept
             )
             is ScreenState.Dish -> DishScreen(
-                currentScreen.state,
+                currScrSt.dishState,
                 vm::accept
             )
             is ScreenState.Favorites -> FavoriteScreen(
-                currentScreen.state,
+                currScrSt.dishesState,
                 vm::accept
             )
             is ScreenState.Cart -> CartScreen(
-                currentScreen.state,
+                currScrSt.cartState,
                 vm::accept
             )
             is ScreenState.Home -> HomeScreen(
-                currentScreen.state,
+                currScrSt.homeState,
                 vm::accept
             )
 
             is ScreenState.Menu -> MenuScreen(
-                currentScreen.state,
+                currScrSt.menuState,
                 vm::accept
             )
         }
     }
+    Log.w(LogAspect.tag, "<<<--------ContentHost()")
 }
 
 
 @ExperimentalCoroutinesApi
 @ExperimentalComposeUiApi
 @ExperimentalFoundationApi
+@FlowPreview
 @Composable
 fun AppbarHost(vm: RootViewModel, onToggleDrawer: () -> Unit) {
-    val state: RootState by vm.state.collectAsState()
-    when (val screen: ScreenState = state.current) {
+    Log.w(LogAspect.tag, ">>>--------AppbarHost() Params: [vm = RootViewModel]")
+    // collectAsState => Collects values from this StateFlow and represents its
+    // latest value via State. The StateFlow.value is used as an initial value.
+    // Every time there would be new value posted into the StateFlow the returned
+    // State will be updated causing recomposition of every State.value usage
+    val state: RootState by vm.stateFlow.collectAsState()
+    when (val currScrSt: ScreenState = state.currentScrSt) {
         is ScreenState.Dishes -> DishesToolbar(
-            title = screen.title,
-            state = screen.state,
+            title = currScrSt.title,
+            state = currScrSt.dishesState,
             cartCount = state.cartCount,
             canBack = true,
             accept = { vm.accept(Msg.Dishes(it)) },
@@ -208,8 +265,8 @@ fun AppbarHost(vm: RootViewModel, onToggleDrawer: () -> Unit) {
         )
 
         is ScreenState.Favorites -> DishesToolbar(
-            title = screen.title,
-            state = screen.state,
+            title = currScrSt.title,
+            state = currScrSt.dishesState,
             canBack = false,
             cartCount = state.cartCount,
             accept = { vm.accept(Msg.Dishes(it)) },
@@ -218,15 +275,15 @@ fun AppbarHost(vm: RootViewModel, onToggleDrawer: () -> Unit) {
         )
 
         is ScreenState.Menu -> DefaultToolbar(
-            screen.title,
+            currScrSt.title,
             state.cartCount,
-            canBack = screen.state.parent != null,
+            canBack = currScrSt.menuState.parent != null,
             onCart = { vm.navigate(NavCmd.ToCart) },
             onDrawer = onToggleDrawer
         )
 
         is ScreenState.Dish -> DefaultToolbar(
-            screen.title,
+            currScrSt.title,
             state.cartCount,
             canBack = true,
             onCart = { vm.navigate(NavCmd.ToCart) },
@@ -234,10 +291,11 @@ fun AppbarHost(vm: RootViewModel, onToggleDrawer: () -> Unit) {
         )
 
         else -> DefaultToolbar(
-            screen.title,
+            currScrSt.title,
             state.cartCount,
             onCart = { vm.navigate(NavCmd.ToCart) },
             onDrawer = onToggleDrawer
         )
     }
+    Log.w(LogAspect.tag, "<<<--------AppbarHost()")
 }

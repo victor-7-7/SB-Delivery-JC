@@ -11,23 +11,30 @@ import androidx.compose.material.DrawerState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.lifecycle.lifecycleScope
+import coil.annotation.ExperimentalCoilApi
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.InternalCoroutinesApi
 import kotlinx.coroutines.flow.collect
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.screens.root.RootViewModel
 import ru.skillbranch.sbdelivery.screens.root.logic.Command
 import ru.skillbranch.sbdelivery.screens.root.logic.NavCmd
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 import ru.skillbranch.sbdelivery.screens.root.ui.RootScreen
 
+@LogClassMethods
+@ExperimentalCoroutinesApi
+@ExperimentalCoilApi
+@ExperimentalFoundationApi
+@ExperimentalComposeUiApi
+@FlowPreview
 @AndroidEntryPoint
 class RootActivity : AppCompatActivity() {
 
     private val viewModel: RootViewModel by viewModels()
 
-    @InternalCoroutinesApi
-    @ExperimentalFoundationApi
-    @ExperimentalComposeUiApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launchWhenCreated {
@@ -49,15 +56,16 @@ class RootActivity : AppCompatActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        Log.e("RootActivity", "Save instant state")
+        Log.e("XXX", "RootActivity. Save instant state")
         viewModel.saveState()
         super.onSaveInstanceState(outState)
     }
 
     private fun handleCommands(cmd: Command) {
         //Handle Android specific command (Activity.finish, ActivityResult e.t.c "
-        Log.e("HANDLE CMD", "$cmd")
+        Log.e("XXX", "HANDLE CMD: $cmd")
         when (cmd) {
+            // Если поступила команда закрыть активити
             Command.Finish -> finish()
         }
     }

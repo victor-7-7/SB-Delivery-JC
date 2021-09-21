@@ -6,6 +6,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.repository.RootRepository
 import ru.skillbranch.sbdelivery.screens.cart.logic.CartEffHandler
 import ru.skillbranch.sbdelivery.screens.cart.logic.CartFeature
@@ -21,40 +22,50 @@ import ru.skillbranch.sbdelivery.screens.menu.logic.MenuEffHandler
 import ru.skillbranch.sbdelivery.screens.menu.logic.MenuFeature
 import javax.inject.Inject
 
+@LogClassMethods
 @FlowPreview
-class EffectDispatcher @Inject constructor(
+class EffDispatcher @Inject constructor(
     private val dishesHandler: DishesEffHandler,
     private val dishHandler: DishEffHandler,
     private val cartHandler: CartEffHandler,
     private val homeHandler: HomeEffHandler,
     private val menuHandler: MenuEffHandler,
     private val favoriteHandler: FavoriteEffHandler,
-    private val repository: RootRepository,
-
+    private val rootRepo: RootRepository,
+    //Channels for ui (ui effects) and android command
     private val _cmdChanel: Channel<Command>,
     private val _notifyChanel: Channel<Eff.Notification>,
 
-    ) : IEffectHandler<Eff, Msg> {
-    //for android command
-    val commands = _cmdChanel.receiveAsFlow()
+    ) : IEffHandler<Eff, Msg> {
+    // fan-out => развёртываться как веер
+    // receiveAsFlow -> Represents the given receive channel as a hot flow and
+    // receives from the channel in fan-out fashion every time this flow is
+    // collected. One element will be emitted to one collector only
 
+    // К этому флоу, связанному с чаннелом эффектов-нотификаций,
+    // приколлекчен компоузбл RootScreen
     //for notification / UI effects
     val notifications = _notifyChanel.receiveAsFlow()
 
-    override suspend fun handle(eff: Eff, commit: (Msg) -> Unit) {
-        Log.w("EFFECT", "$eff")
-        when (eff) {
+    // К этому флоу, связанному с чаннелом андроид-команд, приколлекчена RootActivity
+    //for android command
+    val commands = _cmdChanel.receiveAsFlow()
+
+    @ExperimentalCoroutinesApi
+    override suspend fun handle(effect: Eff, commit: (Msg) -> Unit) {
+        Log.w("XXX", "EffDispatcher.handle() [EFFECT: $effect] | [COMMIT: $commit]")
+        when (effect) {
             //feature effects
-            is Eff.Dishes -> dishesHandler.handle(eff.eff, commit)
-            is Eff.Dish -> dishHandler.handle(eff.eff, commit)
-            is Eff.Cart -> cartHandler.handle(eff.eff, commit)
-            is Eff.Home -> homeHandler.handle(eff.eff, commit)
-            is Eff.Menu -> menuHandler.handle(eff.eff, commit)
-            is Eff.Favorite -> favoriteHandler.handle(eff.eff, commit)
+            is Eff.Dishes -> dishesHandler.handle(effect.dishesEff, commit)
+            is Eff.Dish -> dishHandler.handle(effect.dishEff, commit)
+            is Eff.Cart -> cartHandler.handle(effect.cartEff, commit)
+            is Eff.Home -> homeHandler.handle(effect.homeEff, commit)
+            is Eff.Menu -> menuHandler.handle(effect.menuEff, commit)
+            is Eff.Favorite -> favoriteHandler.handle(effect.favoriteEff, commit)
 
             //sync effects
             is Eff.SyncCounter -> {
-                repository.cartCount()
+                rootRepo.cartCount()
                     .map(Msg::UpdateCartCount)
                     .collect { commit(it) }
             }
@@ -62,48 +73,47 @@ class EffectDispatcher @Inject constructor(
             is Eff.SyncEntity -> {
                 coroutineScope {
                     launch {
-                        val isEmpty = repository.isEmptyDishes()
+                        val isEmpty = rootRepo.isEmptyDishes()
                         // Если в БД девайса блюд нет, то загрузим их из сети
                         // и добавим в БД
-                        if (isEmpty) repository.syncDishes()
+                        if (isEmpty) rootRepo.syncDishes()
                     }
                     launch {
-                        val isEmpty = repository.isEmptyCategories()
+                        val isEmpty = rootRepo.isEmptyCategories()
                         // Если в БД девайса категорий нет, то загрузим их из сети
                         // и добавим в БД
-                        if (isEmpty) repository.syncCategories()
+                        if (isEmpty) rootRepo.syncCategories()
                     }
                 }
-
             }
 
             //global effects
             is Eff.AddToCart -> {
-                repository.addDishToCart(eff.id)
+                rootRepo.addDishToCart(effect.id)
                 _notifyChanel.send(
                     Eff.Notification.Action(
-                        "${eff.title} успешно добавлен в корзину",
+                        "${effect.title} успешно добавлен в корзину",
                         label = "Отмена",
-                        action = Msg.RemoveFromCart(eff.id, eff.title)
+                        action = Msg.RemoveFromCart(effect.id, effect.title)
                     )
                 )
             }
 
             is Eff.RemoveFromCart -> {
-                repository.removeDishFromCart(eff.id)
-                _notifyChanel.send(Eff.Notification.Text("${eff.title} удален из корзины"))
+                rootRepo.removeDishFromCart(effect.id)
+                _notifyChanel.send(Eff.Notification.Text("${effect.title} удален из корзины"))
             }
 
             is Eff.ToggleLike -> {
-                if (eff.isFavorite) repository.insertFavorite(eff.id)
-                else repository.removeFavorite(eff.id)
+                if (effect.isFavorite) rootRepo.insertFavorite(effect.id)
+                else rootRepo.removeFavorite(effect.id)
             }
 
             //core effects
-            is Eff.Nav -> commit(Msg.Navigate(eff.cmd))
-            is Eff.Cmd -> _cmdChanel.send(eff.command)
-            is Eff.Notification -> _notifyChanel.send(eff)
-            is Eff.Terminate -> when (eff.route) {
+            is Eff.Nav -> commit(Msg.Navigate(effect.navCmd))
+            is Eff.Cmd -> _cmdChanel.send(effect.command)
+            is Eff.Notification -> _notifyChanel.send(effect)
+            is Eff.Terminate -> when (effect.route) {
                 HomeFeature.route -> homeHandler.cancelJob()
                 DishesFeature.route -> dishesHandler.cancelJob()
                 DishFeature.route -> dishHandler.cancelJob()
@@ -111,7 +121,6 @@ class EffectDispatcher @Inject constructor(
                 MenuFeature.route -> menuHandler.cancelJob()
                 FavoriteFeature.route -> favoriteHandler.cancelJob()
             }
-
         }
     }
 

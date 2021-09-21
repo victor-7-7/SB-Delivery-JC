@@ -13,6 +13,7 @@ interface CartDao {
     @Query("SELECT * FROM CartItemDV")
     fun findCartItems(): Flow<List<CartItemDV>>
 
+    /** Общее количество всех блюд в корзине */
     @Query("SELECT SUM(count) FROM cart_items")
     fun cartCountFlow(): Flow<Int?>
 
