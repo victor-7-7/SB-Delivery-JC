@@ -43,11 +43,17 @@ interface RestService {
         @Query("limit") limit: Int = 10
     ): Response<List<ReviewRes>>
 
+    //  // https://sbdelivery.docs.apiary.io/#reference/6/1/add-review
     @POST("reviews/{dishId}")
     @Headers("If-Modified-Since: Mon, 1 Jun 2020 08:00:00 GMT")
     suspend fun sendReview(
         @Path("dishId") dishId: String,
         @Body review : ReviewReq,
-        token: String = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjYxMGU5N2RmNGUzNDExMDAzY2M2ZTBlZCIsImlhdCI6MTYyODM0NjMzNSwiZXhwIjoxNjI4MzQ3NTM1fQ.JYVPAOxDOmmMJXULJD2MvMpXWdkMxnZ64KVrqP7SEns"
+        @Header("Authorization") token: String = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjYxMGU5N2RmNGUzNDExMDAzY2M2ZTBlZCIsImlhdCI6MTYyODM0NjMzNSwiZXhwIjoxNjI4MzQ3NTM1fQ.JYVPAOxDOmmMJXULJD2MvMpXWdkMxnZ64KVrqP7SEns"
     ): ReviewRes
 }
+// Без аннотации @Header("Authorization")
+// Exception: java.lang.IllegalArgumentException: No Retrofit annotation found. (parameter #3) for method RestService.sendReview
+// С аннотацией @Header("Authorization")
+// Exception: retrofit2.HttpException: HTTP 401
+// Михаил сказал, что надо обновлять токен через метод refreshToken()

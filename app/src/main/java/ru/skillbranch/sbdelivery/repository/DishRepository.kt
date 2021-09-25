@@ -1,5 +1,6 @@
 package ru.skillbranch.sbdelivery.repository
 
+import android.util.Log
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import ru.skillbranch.sbdelivery.aop.LogClassMethods
@@ -61,8 +62,18 @@ class DishRepository @Inject constructor(
         return if(reviews.isEmpty()) reviewsStub() else reviews
     }
 
-    override suspend fun sendReview(id: String, rating: Int, review: String) =
-        api.sendReview(id, ReviewReq(rating, text = review))
+    override suspend fun sendReview(id: String, rating: Int, review: String): ReviewRes {
+        return try {
+            // Третий параметр - token - следует рефрешить, но это не реализовано
+            val reviewResp = api.sendReview(id, ReviewReq(rating, text = review))
+            Log.e("XXX", "DishRepository.sendReview(). ReviewRes: $reviewResp")
+            reviewResp
+        } catch (e: Exception) {
+            Log.e("XXX", "DishRepository.sendReview(). Exception: $e")
+            // todo: убрать временный костыль
+            ReviewRes("stubName", Date().time, rating, review)
+        }
+    }
 
     override suspend fun insertFavorite(id: String) = dishesDao.addToFavorite(DishLikedPersist(id))
 

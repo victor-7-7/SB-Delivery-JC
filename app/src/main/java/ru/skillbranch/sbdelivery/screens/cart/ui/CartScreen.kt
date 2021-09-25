@@ -67,7 +67,7 @@ fun CartScreen(state: CartFeature.State, accept: (Msg) -> Unit) {
                         .padding(16.dp),
                     verticalArrangement = Arrangement.Bottom
                 ) {
-                    Row() {
+                    Row {
                         val total = state.uiState.dishes.sumOf { it.count * it.price }
                         Text(
                             "Итого",

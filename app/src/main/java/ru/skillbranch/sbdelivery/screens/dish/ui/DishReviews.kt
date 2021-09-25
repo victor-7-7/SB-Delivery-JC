@@ -16,11 +16,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.skillbranch.sbdelivery.R
 import ru.skillbranch.sbdelivery.data.network.res.ReviewRes
-import ru.skillbranch.sbdelivery.screens.dish.logic.DishFeature
 import ru.skillbranch.sbdelivery.screens.dish.data.ReviewUiState
+import ru.skillbranch.sbdelivery.screens.dish.logic.DishFeature
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.math.round
 
 @Composable
 fun DishReviews(reviews: ReviewUiState, rating: Float, accept: (DishFeature.Msg) -> Unit) {
@@ -42,11 +43,28 @@ fun DishReviews(reviews: ReviewUiState, rating: Float, accept: (DishFeature.Msg)
                 .fillMaxWidth()
         )
 
-        is ReviewUiState.Empty -> EmptyReviews { accept(DishFeature.Msg.ShowReviewDialog) }
+        is ReviewUiState.ValueWithLoading -> Box(contentAlignment = Alignment.Center) {
+            Reviews(
+                reviews = reviews.reviewList,
+                rating = rating,
+                onAddReview = { accept(DishFeature.Msg.ShowReviewDialog) },
+                modifier = Modifier
+                    .fillMaxWidth()
+            )
 
-        is ReviewUiState.ValueWithLoading -> {
-
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp)
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center),
+                    color = MaterialTheme.colors.secondary
+                )
+            }
         }
+
+        is ReviewUiState.Empty -> EmptyReviews { accept(DishFeature.Msg.ShowReviewDialog) }
     }
 }
 
@@ -66,36 +84,44 @@ fun Reviews(
         ) {
             Text(
                 "Отзывы",
-                style = MaterialTheme.typography.h6
+                color = MaterialTheme.colors.onPrimary,
+                fontSize = 18.sp,
+                style = TextStyle(fontWeight = FontWeight.Bold)
             )
 
             if (rating > 0) {
                 Spacer(modifier = Modifier.width(16.dp))
+
                 Icon(
                     modifier = Modifier.size(14.dp),
                     tint = MaterialTheme.colors.secondary,
                     painter = painterResource(R.drawable.ic_baseline_star_24),
                     contentDescription = null
                 )
+
                 Spacer(modifier = Modifier.width(8.dp))
+
                 Text(
-                    "$rating/5",
+                    text = "${round(rating * 100) / 100}/5",
                     color = MaterialTheme.colors.onPrimary,
                     fontSize = 18.sp,
                     style = TextStyle(fontWeight = FontWeight.Bold)
                 )
             }
+
             Spacer(modifier = Modifier.weight(1f))
+
             TextButton(
                 onClick = { onAddReview() },
                 colors = ButtonDefaults.buttonColors(
                     backgroundColor = lightBgColor,
-                    contentColor = androidx.compose.ui.graphics.Color.White
+                    contentColor = Color.White
                 ),
             ) {
                 Text("Добавить отзыв")
             }
         }
+
         Column(modifier = Modifier.padding(8.dp)) {
             for (item in reviews) {
                 ReviewItem(review = item)
@@ -115,11 +141,15 @@ fun ReviewItem(review: ReviewRes, modifier: Modifier = Modifier) {
     ) {
         Column(modifier = modifier.padding(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val date = SimpleDateFormat("dd.MM.yy").run { format(Date(review.date)) }
+                val date = SimpleDateFormat("dd.MM.yy HH:mm", Locale.getDefault())
+                    .run { format(Date(review.date)) }
+
                 Text(
-                    text = "${review.name}, $date",
+                    text = "${review.name},  $date",
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.subtitle2,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colors.onPrimary,
+                    style = TextStyle(fontWeight = FontWeight.Bold)
                 )
 
                 Row {
@@ -133,14 +163,16 @@ fun ReviewItem(review: ReviewRes, modifier: Modifier = Modifier) {
                     }
                 }
             }
+
             Text(
+                fontSize = 12.sp,
+                color = MaterialTheme.colors.onBackground,
                 style = MaterialTheme.typography.body1,
                 text = review.message,
                 modifier = Modifier
                     .fillMaxWidth()
             )
         }
-
     }
 }
 
@@ -158,8 +190,11 @@ fun EmptyReviews(modifier: Modifier = Modifier, onShowReviewDialog: () -> Unit) 
             modifier = Modifier.fillMaxWidth(),
             style = MaterialTheme.typography.body1
         )
+
         Spacer(modifier = Modifier.height(24.dp))
+
         TextButton(
+            modifier = Modifier.align(Alignment.CenterHorizontally),
             onClick = onShowReviewDialog,
             colors = ButtonDefaults.buttonColors(
                 backgroundColor = lightBgColor,
@@ -183,7 +218,7 @@ fun ReviewsPreview() {
 @Composable
 fun EmptyReviewsPreview() {
     AppTheme {
-        EmptyReviews() {}
+        EmptyReviews {}
     }
 }
 

@@ -47,7 +47,7 @@ android {
         // https://developer.android.com/codelabs/jetpack-compose-basics#1
         // Also, make sure that kotlinCompilerVersion is not present in the composeOptions block
 //        kotlinCompilerVersion = "1.5.10"
-        kotlinCompilerExtensionVersion "1.0.0-rc02"
+        kotlinCompilerExtensionVersion "1.1.0-alpha04"
     }
 
     testOptions {

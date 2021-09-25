@@ -67,7 +67,7 @@ fun MenuItem(
 @Preview
 fun MenuPreview() {
     AppTheme {
-        Row() {
+        Row {
             MenuItem(
                 item = CategoryItem("0", "test test ", "null", 0, null),
                 modifier = Modifier.requiredWidth(140.dp),

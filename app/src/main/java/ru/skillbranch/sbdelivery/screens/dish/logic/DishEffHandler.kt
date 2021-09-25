@@ -24,6 +24,7 @@ class DishEffHandler @Inject constructor(
         t.message?.let { notifyChanel.trySend(Eff.Notification.Error(it)) }
     }
 
+    @ExperimentalCoroutinesApi
     override suspend fun handle(effect: DishFeature.Eff, commit: (Msg) -> Unit) {
 
         CoroutineScope(coroutineContext + localJob + errHandler).launch {
@@ -36,7 +37,7 @@ class DishEffHandler @Inject constructor(
                 }
 
                 is DishFeature.Eff.AddToCart -> {
-                    dishRepo.addToCart(effect.id, effect.count)
+                    dishRepo.addToCart(effect.dishId, effect.count)
                     dishRepo.cartCount()
                         .let(Msg::UpdateCartCount)
                         .also(commit)
@@ -45,19 +46,36 @@ class DishEffHandler @Inject constructor(
 
                 is DishFeature.Eff.LoadReviews -> {
                     dishRepo.loadReviews(effect.dishId)
-                        // todo: А если список отзывов пустой???
                         .let(DishFeature.Msg::ShowReviews)
                         .let(Msg::Dish)
                         .also(commit)
                 }
 
                 is DishFeature.Eff.SendReview -> {
-                    val review = dishRepo.sendReview(effect.id, effect.rating, effect.review)
-                    // todo: А разве уже отправленный на сервер отзыв не будет загружен с сервера???
-                    dishRepo.loadReviews(effect.id).plus(review)
+                    val reviewResp = dishRepo.sendReview(effect.dishId, effect.stars, effect.review)
+                    //------------------------
+                    // Вариант 1. Один запрос к серверу. Сервер возвращает данные
+                    // по отзыву, записанному на сервере. Мы сами добавляем этот
+                    // отзыв к списку уже имеющихся на экране (список был скачан с
+                    // сервера при открытии экрана блюда)
+                    val reviews = effect.currReviews
+                    reviews.add(reviewResp)
+                    reviews
                         .let(DishFeature.Msg::ShowReviews)
                         .let(Msg::Dish)
                         .also(commit)
+                    //------------------------
+                    // Вариант 2. Два запроса к серверу. Сначала отправляем отзыв на сервер.
+                    // Затем скачиваем с сервера обновленный там список отзывов.
+                    /*dishRepo.loadReviews(effect.dishId)
+                        .let(DishFeature.Msg::ShowReviews)
+                        .let(Msg::Dish)
+                        .also(commit)*/
+                    //------------------------
+                    // Вариант 3. Один запрос к серверу. Для этого сервер должен
+                    // вернуть не reviewResp, а уже обновленный список всех отзывов
+                    // на данное блюдо. Для этого должно быть изменено серверное REST API
+                    //------------------------
                     notifyChanel.send(Eff.Notification.Text("Отзыв успешно отправлен"))
                 }
             }

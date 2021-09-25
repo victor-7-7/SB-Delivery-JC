@@ -12,5 +12,5 @@
     <color name="colorOnBackground">#A6A6B2</color>
     <color name="colorOnSurface">#FFFFFFFF</color>
     <color name="colorOnError">#FFFFFFFF</color>
-    <color name="colorTextWhite">#FAFAFA</color>
+<!--    <color name="colorTextWhite">#FAFAFA</color>-->
 </resources>

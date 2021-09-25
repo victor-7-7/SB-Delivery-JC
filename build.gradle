@@ -7,6 +7,7 @@ buildscript {
         maven { url "https://plugins.gradle.org/m2/" }
         jcenter()
     }
+
     dependencies {
         // https://stackoverflow.com/questions/67890567/unable-to-find-method-void-com-android-build-api-extension-androidcomponentsex
         // https://stackoverflow.com/questions/68152879/unrecognized-android-studio-or-android-support-plugin-for-intellij-idea-error

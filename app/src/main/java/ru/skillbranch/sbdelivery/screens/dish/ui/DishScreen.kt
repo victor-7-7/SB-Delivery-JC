@@ -1,5 +1,6 @@
 package ru.skillbranch.sbdelivery.screens.dish.ui
 
+import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -26,6 +27,7 @@ import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import coil.annotation.ExperimentalCoilApi
+import ru.skillbranch.sbdelivery.aop.LogAspect
 import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 
 @ExperimentalCoilApi
@@ -33,11 +35,14 @@ import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 @ExperimentalComposeUiApi
 @Composable
 fun DishScreen(state: DishFeature.State, accept: (Msg) -> Unit) {
+    Log.w(LogAspect.tag, ">>>--------DishScreen() Params: [state = $state]")
     when (state.content) {
         is DishUiState.Value -> {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 DishContent(dish = state.content.dish, accept, state.count)
-                DishReviews(reviews = state.reviews, rating = state.content.dish.rating, { accept(Msg.Dish(it)) })
+                DishReviews(reviews = state.reviews, rating = state.content.dish.rating) {
+                    accept(Msg.Dish(it))
+                }
             }
         }
 
@@ -50,7 +55,8 @@ fun DishScreen(state: DishFeature.State, accept: (Msg) -> Unit) {
 
     }
 
-    if (state.isReviewDialog) ReviewDialog(state.id, { accept(Msg.Dish(it)) })
+    if (state.isReviewDialog) ReviewDialog(state.id) { accept(Msg.Dish(it)) }
+    Log.w(LogAspect.tag, "<<<--------DishScreen()")
 }
 
 @Composable
@@ -60,7 +66,8 @@ fun ReviewDialog(dishId: String, accept: (DishFeature.Msg) -> Unit) {
     var review by rememberSaveable { mutableStateOf("") }
 
     Dialog(
-        onDismissRequest = { accept(DishFeature.Msg.HideReviewDialog) }) {
+        onDismissRequest = { accept(DishFeature.Msg.HideReviewDialog) }
+    ) {
         Surface(
             shape = MaterialTheme.shapes.medium,
             color = Color.White,
@@ -78,6 +85,7 @@ fun ReviewDialog(dishId: String, accept: (DishFeature.Msg) -> Unit) {
                         style = TextStyle(fontWeight = FontWeight.Bold),
                         modifier = Modifier.weight(1f)
                     )
+
                     IconButton(
                         onClick = { accept(DishFeature.Msg.HideReviewDialog) },
                         modifier = Modifier.size(18.dp)
@@ -89,11 +97,13 @@ fun ReviewDialog(dishId: String, accept: (DishFeature.Msg) -> Unit) {
                         )
                     }
                 }
+
                 RatingBar(
                     value = rating,
                     onChoose = { rating = it },
                     modifier = Modifier.fillMaxWidth()
                 )
+
                 OutlinedTextField(
                     value = review,
                     onValueChange = { review = it },
@@ -110,7 +120,9 @@ fun ReviewDialog(dishId: String, accept: (DishFeature.Msg) -> Unit) {
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
+
                 Spacer(modifier = Modifier.height(16.dp))
+
                 TextButton(
                     onClick = { accept(DishFeature.Msg.SendReview(dishId, rating, review)) },
                     colors = ButtonDefaults.buttonColors(
@@ -138,7 +150,10 @@ fun RatingBar(value: Int = 0, maxValue: Int = 5, onChoose: (Int) -> Unit, modifi
             IconButton(onClick = { onChoose(item.inc()) }) {
                 Icon(
                     tint = MaterialTheme.colors.secondary,
-                    painter = painterResource(if (item.inc() <= value) R.drawable.ic_baseline_star_24 else R.drawable.ic_baseline_star_border_24),
+                    painter = painterResource(
+                        if (item.inc() <= value) R.drawable.ic_baseline_star_24
+                        else R.drawable.ic_baseline_star_border_24
+                    ),
                     contentDescription = null
                 )
             }
@@ -153,3 +168,12 @@ fun RatingPreview() {
         RatingBar(value = 1, onChoose = {}, modifier = Modifier.fillMaxWidth())
     }
 }
+
+@Composable
+@Preview
+fun ReviewDialogPreview() {
+    AppTheme {
+        ReviewDialog(dishId = "", accept = {})
+    }
+}
+

@@ -1,9 +1,11 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:width="298dp"
     android:height="176dp"
     android:viewportWidth="298"
     android:viewportHeight="176"
-    android:tint="@color/colorSurface">
+    android:tint="@color/colorSurface"
+    tools:ignore="VectorRaster">
   <group>
     <clip-path
         android:pathData="M0,0h298v176h-298z"/>
