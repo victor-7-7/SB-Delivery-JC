@@ -9,6 +9,7 @@ import ru.skillbranch.sbdelivery.screens.dishes.logic.DishesFeature
 import ru.skillbranch.sbdelivery.screens.favorites.logic.FavoriteFeature
 import ru.skillbranch.sbdelivery.screens.home.logic.HomeFeature
 import ru.skillbranch.sbdelivery.screens.menu.logic.MenuFeature
+import ru.skillbranch.sbdelivery.screens.stuff.StuffFeature
 import java.lang.IllegalStateException
 
 fun RootState.reduceNavigate(msg: NavCmd): Pair<RootState, Set<Eff>> {
@@ -120,6 +121,13 @@ fun RootState.reduceNavigate(msg: NavCmd): Pair<RootState, Set<Eff>> {
                         copy(cartState = CartFeature.initialState())
                     }
                 }
+
+                StuffFeature.route -> {
+                    transitionalState.updateCurrentScreenState<ScreenState.Stuff> {
+                        copy(stuffState = StuffFeature.initialState())
+                    }
+                }
+
                 else -> throw IllegalStateException("Not found navigation for route ${msg.route}")
             }
             newState to newState.currentScrSt.initialEffects()

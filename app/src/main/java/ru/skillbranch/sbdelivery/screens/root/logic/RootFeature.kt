@@ -22,6 +22,8 @@ import ru.skillbranch.sbdelivery.screens.home.logic.HomeFeature
 import ru.skillbranch.sbdelivery.screens.home.logic.reduce
 import ru.skillbranch.sbdelivery.screens.menu.logic.MenuFeature
 import ru.skillbranch.sbdelivery.screens.menu.logic.reduce
+import ru.skillbranch.sbdelivery.screens.stuff.StuffFeature
+import ru.skillbranch.sbdelivery.screens.stuff.reduce
 import java.io.Serializable
 
 @LogClassMethods
@@ -40,6 +42,7 @@ class RootFeature(private val initState: RootState? = null) {
             DishFeature.route to ScreenState.Dish(),
             CartFeature.route to ScreenState.Cart(),
             MenuFeature.route to ScreenState.Menu(),
+            StuffFeature.route to ScreenState.Stuff()
         ),
         currentRoute = HomeFeature.route
     )
@@ -166,6 +169,9 @@ class RootFeature(private val initState: RootState? = null) {
             msg is Msg.Menu && root.currentScrSt is ScreenState.Menu ->
                 root.currentScrSt.menuState.reduce(msg.menuMsg, root)
 
+            msg is Msg.Stuff && root.currentScrSt is ScreenState.Stuff ->
+                root.currentScrSt.stuffState.reduce(msg.stuffMsg, root)
+
             else -> root to emptySet()
         }
     }
@@ -271,6 +277,14 @@ sealed class ScreenState(
             .initialEffects()
             .mapTo(HashSet(), Eff::Favorite)
     }
+
+    data class Stuff(
+        val stuffState: StuffFeature.State = StuffFeature.State()
+    ) : ScreenState(StuffFeature.route, "Всякая всячина") {
+        override fun initialEffects(): Set<Eff> = StuffFeature
+            .initialEffects()
+            .mapTo(HashSet(), Eff::Stuff)
+    }
 }
 
 @LogClassMethods
@@ -298,6 +312,7 @@ sealed class Eff {
     data class Home(val homeEff: HomeFeature.Eff) : Eff()
     data class Menu(val menuEff: MenuFeature.Eff) : Eff()
     data class Favorite(val favoriteEff: FavoriteFeature.Eff) : Eff()
+    data class Stuff(val stuffEff: StuffFeature.Eff) : Eff()
 
     //Navigate
     data class Nav(val navCmd: NavCmd) : Eff()
@@ -325,6 +340,7 @@ sealed class Msg {
     data class Cart(val cartMsg: CartFeature.Msg) : Msg()
     data class Home(val homeMsg: HomeFeature.Msg) : Msg()
     data class Menu(val menuMsg: MenuFeature.Msg) : Msg()
+    data class Stuff(val stuffMsg: StuffFeature.Msg) : Msg()
 
     /** Рутовый мессидж (востребован на нескольких экранах) */
     data class Navigate(val navCmd: NavCmd) : Msg()

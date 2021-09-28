@@ -20,6 +20,8 @@ import ru.skillbranch.sbdelivery.screens.home.logic.HomeEffHandler
 import ru.skillbranch.sbdelivery.screens.home.logic.HomeFeature
 import ru.skillbranch.sbdelivery.screens.menu.logic.MenuEffHandler
 import ru.skillbranch.sbdelivery.screens.menu.logic.MenuFeature
+import ru.skillbranch.sbdelivery.screens.stuff.StuffEffHandler
+import ru.skillbranch.sbdelivery.screens.stuff.StuffFeature
 import javax.inject.Inject
 
 @LogClassMethods
@@ -31,6 +33,7 @@ class EffDispatcher @Inject constructor(
     private val homeHandler: HomeEffHandler,
     private val menuHandler: MenuEffHandler,
     private val favoriteHandler: FavoriteEffHandler,
+    private val stuffHandler: StuffEffHandler,
     private val rootRepo: RootRepository,
     //Channels for ui (ui effects) and android command
     private val _cmdChanel: Channel<Command>,
@@ -62,6 +65,7 @@ class EffDispatcher @Inject constructor(
             is Eff.Home -> homeHandler.handle(effect.homeEff, commit)
             is Eff.Menu -> menuHandler.handle(effect.menuEff, commit)
             is Eff.Favorite -> favoriteHandler.handle(effect.favoriteEff, commit)
+            is Eff.Stuff -> stuffHandler.handle(effect.stuffEff, commit)
 
             //sync effects
             is Eff.SyncCounter -> {
@@ -120,6 +124,7 @@ class EffDispatcher @Inject constructor(
                 CartFeature.route -> cartHandler.cancelJob()
                 MenuFeature.route -> menuHandler.cancelJob()
                 FavoriteFeature.route -> favoriteHandler.cancelJob()
+                StuffFeature.route -> stuffHandler.cancelJob()
             }
         }
     }

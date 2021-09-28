@@ -25,6 +25,7 @@ import ru.skillbranch.sbdelivery.screens.favorites.logic.FavoriteFeature
 import ru.skillbranch.sbdelivery.screens.home.logic.HomeFeature
 import ru.skillbranch.sbdelivery.screens.menu.logic.MenuFeature
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
+import ru.skillbranch.sbdelivery.screens.stuff.StuffFeature
 
 data class MenuItem(@DrawableRes val icon: Int, val title: String, val route: String)
 
@@ -36,6 +37,7 @@ val menuItems = listOf(
     MenuItem(R.drawable.ic_user, "Профиль", "profile"),
     MenuItem(R.drawable.ic_orders, "Заказы", "order"),
     MenuItem(R.drawable.ic_notification, "Уведомления", "notifications"),
+    MenuItem(R.drawable.ic_baseline_ac_unit_24, "Stuff", StuffFeature.route)
 )
 
 @Composable
@@ -44,10 +46,11 @@ fun NavigationDrawer(
     // The companion object Modifier is the empty, default, or starter Modifier
     // that contains no elements
     modifier: Modifier = Modifier,
-    user: User? = User("Сидоров Иван", "sidorov.ivan@mail.ru"),
+    user: User?,
     notificationCount: Int = 0,
     cartCount: Int = 0,
-    onSelect: (String) -> Unit
+    onLogout: () -> Unit,
+    onSelect: (route: String) -> Unit
 ) {
     Log.w(LogAspect.tag, ">>>--------NavigationDrawer() Params: [currentRoute = $currentRoute]")
 
@@ -76,7 +79,7 @@ fun NavigationDrawer(
                     Text(text = it.email, style = MaterialTheme.typography.body1)
                 }
 
-                IconButton(onClick = { /*TODO*/ },
+                IconButton(onClick = { /*TODO*/ onLogout() },
                     // Video-2 t.c. 00:35:00
                     modifier= Modifier.offset(x = (-12).dp, y = (-12).dp)
                 ) {
@@ -174,7 +177,7 @@ fun NavigationDrawer(
 @Composable
 fun DrawerPreview() {
     AppTheme {
-        NavigationDrawer("home", notificationCount = 7, cartCount = 8) {
+        NavigationDrawer("home", notificationCount = 7, cartCount = 8, user = User("Сидоров Иван", "sidorov.ivan@mail.ru"), onLogout = {}) {
 
         }
     }

@@ -30,6 +30,7 @@ import ru.skillbranch.sbdelivery.screens.home.ui.HomeScreen
 import ru.skillbranch.sbdelivery.screens.menu.ui.MenuScreen
 import ru.skillbranch.sbdelivery.screens.root.RootViewModel
 import ru.skillbranch.sbdelivery.screens.root.logic.*
+import ru.skillbranch.sbdelivery.screens.stuff.StuffScreen
 import java.util.*
 
 @ExperimentalCoroutinesApi
@@ -67,7 +68,8 @@ fun RootScreen(vm: RootViewModel) {
                 currentRoute = state.currentRoute,
                 cartCount = state.cartCount,
                 notificationCount = state.notificationCount,
-//                user = state.user,
+                user = state.user,
+                onLogout = {}
             ) { route ->
                 if(state.currentRoute == route) return@NavigationDrawer
                 vm.navigate(NavCmd.To(route))
@@ -142,13 +144,10 @@ private suspend fun renderNotification(
                     vm.accept(notification.action)
                 }
                 is Eff.Notification.Error -> notification.action?.let(vm::accept)
-                else -> { /*  no action needed */
-                }
+                else -> { /*  no action needed */ }
             }
         }
-        SnackbarResult.Dismissed -> {
-            /* dismissed, no action needed */
-        }
+        SnackbarResult.Dismissed -> { /* dismissed, no action needed */ }
     }
     Log.w(LogAspect.tag, "<<<--------RootScreen.renderNotification()")
 }
@@ -235,6 +234,8 @@ fun ContentHost(vm: RootViewModel) {
                 currScrSt.menuState,
                 vm::accept
             )
+
+            is ScreenState.Stuff -> StuffScreen(state = currScrSt.stuffState, accept = vm::accept)
         }
     }
     Log.w(LogAspect.tag, "<<<--------ContentHost()")

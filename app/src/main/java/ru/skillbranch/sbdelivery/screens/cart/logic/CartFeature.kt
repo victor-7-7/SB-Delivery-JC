@@ -19,7 +19,7 @@ object CartFeature {
         val uiState: CartUiState = CartUiState.Empty
     ) : Serializable
 
-    sealed class Eff{
+    sealed class Eff {
         object LoadCart: Eff()
         data class  IncrementItem(val dishId: String): Eff()
         data class  DecrementItem(val dishId: String): Eff()
