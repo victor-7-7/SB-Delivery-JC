@@ -45,12 +45,14 @@ import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 @Composable
 fun DefaultToolbar(
     title: String,
-    cartCount: Int,
+    cartCount: Int = 0,
     canBack: Boolean = false,
     onCart: () -> Unit,
-    onDrawer: () -> Unit
+    onDrawer: () -> Unit,
+    isStuff: Boolean = false
 ) {
     val dispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+
     TopAppBar(
         title = {
             Text(
@@ -84,7 +86,7 @@ fun DefaultToolbar(
 
         },
         actions = {
-            CartButton(cartCount = cartCount, onCart = onCart)
+            if (!isStuff) CartButton(cartCount = cartCount, onCart = onCart)
         }
     )
 }

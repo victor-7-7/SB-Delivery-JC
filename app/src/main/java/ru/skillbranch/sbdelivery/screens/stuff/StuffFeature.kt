@@ -9,8 +9,7 @@ object StuffFeature {
     const val route: String = "stuff"
 
     data class State(
-        val stuff: String = "",
-        val uiState: StuffUiState = StuffUiState.Value()
+        val uiState: StuffUiState = StuffUiState.Empty
     ) : Serializable
 
     sealed class Eff {
@@ -19,12 +18,15 @@ object StuffFeature {
 
     sealed class Msg {
         object LoadStuff: Msg()
+        data class ShowExample(val stuff: String) : Msg()
     }
 }
 
 sealed class StuffUiState : Serializable {
-    data class Value(val prop1: String = "") : StuffUiState()
+    data class Value(val stuff: String = "") : StuffUiState()
     object Empty : StuffUiState()
     object Loading : StuffUiState()
 }
+
+
 

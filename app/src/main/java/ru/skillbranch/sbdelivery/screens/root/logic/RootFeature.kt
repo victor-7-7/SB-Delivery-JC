@@ -280,7 +280,7 @@ sealed class ScreenState(
 
     data class Stuff(
         val stuffState: StuffFeature.State = StuffFeature.State()
-    ) : ScreenState(StuffFeature.route, "Всякая всячина") {
+    ) : ScreenState(StuffFeature.route, "Compose CodeLabs") {
         override fun initialEffects(): Set<Eff> = StuffFeature
             .initialEffects()
             .mapTo(HashSet(), Eff::Stuff)

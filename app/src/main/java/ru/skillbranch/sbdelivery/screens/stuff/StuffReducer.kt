@@ -11,6 +11,7 @@ fun Set<StuffFeature.Eff>.toEffs(): Set<Eff> = mapTo(HashSet(), Eff::Stuff)
 fun StuffFeature.State.selfReduce(msg: StuffFeature.Msg): Pair<StuffFeature.State, Set<Eff>> {
     val pair = when (msg) {
         is StuffFeature.Msg.LoadStuff -> this to setOf(StuffFeature.Eff.LoadStuff).toEffs()
+        is StuffFeature.Msg.ShowExample -> copy(uiState = StuffUiState.Value(stuff = msg.stuff)) to emptySet()
         else -> this to emptySet()
     }
     return pair

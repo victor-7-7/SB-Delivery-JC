@@ -1,6 +1,7 @@
 package ru.skillbranch.sbdelivery.screens.root.ui
 
 import android.util.Log
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +38,7 @@ import java.util.*
 @ExperimentalCoilApi
 @ExperimentalFoundationApi
 @ExperimentalComposeUiApi
+@ExperimentalAnimationApi
 @FlowPreview
 @Composable
 fun RootScreen(vm: RootViewModel) {
@@ -183,6 +185,7 @@ fun Navigation(
 @ExperimentalCoilApi
 @ExperimentalComposeUiApi
 @ExperimentalFoundationApi
+@ExperimentalAnimationApi
 @FlowPreview
 @Composable
 fun ContentHost(vm: RootViewModel) {
@@ -289,6 +292,13 @@ fun AppbarHost(vm: RootViewModel, onToggleDrawer: () -> Unit) {
             canBack = true,
             onCart = { vm.navigate(NavCmd.ToCart) },
             onDrawer = onToggleDrawer
+        )
+
+        is ScreenState.Stuff -> DefaultToolbar(
+            currScrSt.title,
+            onCart = { vm.navigate(NavCmd.ToCart) },
+            onDrawer = onToggleDrawer,
+            isStuff = true
         )
 
         else -> DefaultToolbar(

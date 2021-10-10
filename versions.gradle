@@ -18,7 +18,7 @@ ext{
     // https://stackoverflow.com/questions/67667099/java-lang-nosuchmethoderror-startrestartgroup-after-upgrading-jetpack-compose-to
     // Every library needs to be recompiled against xxxx to work
     // In your case you have to update the accompanist libraries with the yyyy
-    compose_version="1.1.0-alpha04"
+    compose_version="1.1.0-alpha05"
     compose_activity_version="1.3.1"
-    compose_constraint_version="1.0.0-beta02"
+    compose_constraint_version="1.0.0-rc01"
 }

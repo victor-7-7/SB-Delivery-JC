@@ -3,27 +3,24 @@ package ru.skillbranch.sbdelivery.screens.stuff
 import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.runtime.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.Modifier
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
 import androidx.compose.material.Surface
-import androidx.compose.ui.Alignment
+import androidx.compose.material.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import ru.skillbranch.sbdelivery.R
-import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 
 // https://developer.android.com/jetpack/compose/tutorial
@@ -75,7 +72,9 @@ fun MessageCard(msg: Message) {
                 // animateContentSize will change the Surface size gradually.
                 // We will use the animateContentSize modifier to animate
                 // the message container size smoothly
-                modifier = Modifier.animateContentSize().padding(1.dp)
+                modifier = Modifier
+                    .animateContentSize()
+                    .padding(1.dp)
             ) {
                 Text(
                     text = msg.body,
@@ -98,36 +97,6 @@ fun Conversation(messages: List<Message>) {
         }
     }
 }
-
-@Composable
-fun StuffScreen(state: StuffFeature.State, accept: (Msg) -> Unit) {
-    when (state.uiState) {
-        is StuffUiState.Value -> {
-            AppTheme {
-                Conversation(SampleData.conversationSample)
-            }
-        }
-
-        is StuffUiState.Empty -> {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxSize()
-            ) {
-                Text(text = "Пока ничего нет")
-            }
-        }
-
-        is StuffUiState.Loading -> {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxSize()
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colors.secondary)
-            }
-        }
-    }
-}
-
 
 //=====================================================================
 
@@ -153,6 +122,7 @@ fun PreviewMessageCard() {
         )
     }
 }
+
 
 object SampleData {
     // Sample conversation data
@@ -224,5 +194,3 @@ object SampleData {
         ),
     )
 }
-
-

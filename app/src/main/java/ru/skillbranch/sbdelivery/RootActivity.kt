@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.lifecycle.lifecycleScope
@@ -26,6 +27,7 @@ import ru.skillbranch.sbdelivery.screens.root.ui.RootScreen
 @ExperimentalCoilApi
 @ExperimentalFoundationApi
 @ExperimentalComposeUiApi
+@ExperimentalAnimationApi
 @FlowPreview
 @AndroidEntryPoint
 class RootActivity : AppCompatActivity() {
