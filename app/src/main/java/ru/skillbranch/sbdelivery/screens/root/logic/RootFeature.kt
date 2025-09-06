@@ -146,6 +146,8 @@ class RootFeature(private val initState: RootState? = null) {
             msg is Msg.AddToCart -> root to setOf(Eff.AddToCart(msg.id, msg.title))
             msg is Msg.RemoveFromCart -> root to setOf(Eff.RemoveFromCart(msg.id, msg.title))
             msg is Msg.ClickDish -> root to setOf(Eff.Nav(NavCmd.ToDishItem(msg.id, msg.title)))
+            msg is Msg.ShowAbout -> root.copy(isAbout = true) to emptySet()
+            msg is Msg.HideAbout -> root.copy(isAbout = false) to emptySet()
 
             // Если мессидж ДЛЯ экрана блюд И текущий экран - это экран блюд, то
             // тогда делаем свертку, иначе свертку делать нет смысла. И кроме того,
@@ -184,7 +186,8 @@ data class RootState(
     val backstack: List<ScreenState> = emptyList(),
     val cartCount: Int = 0,
     val notificationCount: Int = 0,
-    val user: User? = null
+    val user: User? = User("Сидоров Иван", "sidorov.ivan@mail.ru") /*null*/,
+    val isAbout: Boolean = false
 ) : Serializable {
     val currentScrSt: ScreenState =
         // Throws an IllegalStateException with the result of calling lazyMessage
@@ -235,7 +238,6 @@ sealed class ScreenState(
         override fun initialEffects(): Set<Eff> = DishFeature
             .initialEffects(dishState.id)
             .mapTo(HashSet(), Eff::Dish)
-
     }
 
     data class Dishes(
@@ -290,15 +292,14 @@ sealed class ScreenState(
 @LogClassMethods
 sealed class Eff {
     data class Cmd(val command: Command) : Eff()
-    sealed class Notification(open val message: String) : Eff() {
 
+    sealed class Notification(open val message: String) : Eff() {
         data class Text(override val message: String) : Notification(message)
         data class Error(
             override val message: String,
             val label: String? = null,
             val action: Msg? = null
         ) : Notification(message)
-
         data class Action(
             override val message: String,
             val label: String,
@@ -335,6 +336,8 @@ sealed class Eff {
 
 @LogClassMethods
 sealed class Msg {
+    object ShowAbout : Msg()
+    object HideAbout : Msg()
     data class Dish(val dishMsg: DishFeature.Msg) : Msg()
     data class Dishes(val dishesMsg: DishesMsg) : Msg()
     data class Cart(val cartMsg: CartFeature.Msg) : Msg()
@@ -342,17 +345,12 @@ sealed class Msg {
     data class Menu(val menuMsg: MenuFeature.Msg) : Msg()
     data class Stuff(val stuffMsg: StuffFeature.Msg) : Msg()
 
-    /** Рутовый мессидж (востребован на нескольких экранах) */
+    /** Рутовые мессиджи (востребованы на нескольких экранах) */
     data class Navigate(val navCmd: NavCmd) : Msg()
-    /** Рутовый мессидж (востребован на нескольких экранах) */
     data class UpdateCartCount(val count: Int) : Msg()
-    /** Рутовый мессидж (востребован на нескольких экранах) */
     data class ToggleLike(val id: String, val isFavorite: Boolean) : Msg()
-    /** Рутовый мессидж (востребован на нескольких экранах) */
     data class AddToCart(val id: String, val title: String) : Msg()
-    /** Рутовый мессидж (востребован на нескольких экранах) */
     data class RemoveFromCart(val id: String, val title: String) : Msg()
-    /** Рутовый мессидж (востребован на нескольких экранах) */
     data class ClickDish(val id: String, val title: String) : Msg()
 }
 

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.*
@@ -16,11 +17,12 @@ import androidx.compose.ui.unit.dp
 import coil.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.skillbranch.sbdelivery.aop.LogAspect
 import ru.skillbranch.sbdelivery.aop.doMoreClean
 import ru.skillbranch.sbdelivery.screens.cart.ui.CartScreen
+import ru.skillbranch.sbdelivery.screens.components.AboutDialog
 import ru.skillbranch.sbdelivery.screens.components.DefaultToolbar
 import ru.skillbranch.sbdelivery.screens.components.DishesToolbar
 import ru.skillbranch.sbdelivery.screens.components.NavigationDrawer
@@ -63,7 +65,7 @@ fun RootScreen(vm: RootViewModel) {
                 else scope.launch { drawerState.open() }
             })
         },
-        content = { ContentHost(vm) },
+        content = { pads -> ContentHost(vm, pads) },
         drawerContent = {
             val state = vm.stateFlow.collectAsState().value
             NavigationDrawer(
@@ -74,7 +76,8 @@ fun RootScreen(vm: RootViewModel) {
                 onLogout = {}
             ) { route ->
                 if(state.currentRoute == route) return@NavigationDrawer
-                vm.navigate(NavCmd.To(route))
+                if (route == "about") { vm.accept(Msg.ShowAbout) }
+                else { vm.navigate(NavCmd.To(route)) }
                 scope.launch { scaffoldState.drawerState.close() }
             }
         },
@@ -188,13 +191,19 @@ fun Navigation(
 @ExperimentalAnimationApi
 @FlowPreview
 @Composable
-fun ContentHost(vm: RootViewModel) {
+fun ContentHost(vm: RootViewModel, pads: PaddingValues) {
     Log.w(LogAspect.tag, ">>>--------ContentHost() Params: [vm = RootViewModel]")
     // collectAsState => Collects values from this StateFlow and represents its
     // latest value via State. The StateFlow.value is used as an initial value.
     // Every time there would be new value posted into the StateFlow the returned
     // State will be updated causing recomposition of every State.value usage
     val state: RootState by vm.stateFlow.collectAsState()
+
+    if (state.isAbout) {
+        AboutDialog(onDismiss = { vm.accept(Msg.HideAbout) })
+        return
+    }
+
     val screenState: ScreenState = state.currentScrSt
     // При возврате на предыдущий скрин, если его стейт не изменился, то фреймворк
     // подставит уже построенный ранее Composable. А если изменилось свойство Х

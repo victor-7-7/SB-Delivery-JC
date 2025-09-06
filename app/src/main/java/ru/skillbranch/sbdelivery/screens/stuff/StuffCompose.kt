@@ -1,18 +1,16 @@
 package ru.skillbranch.sbdelivery.screens.stuff
 
-import android.util.Log
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.runtime.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.Modifier
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -20,14 +18,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import coil.annotation.ExperimentalCoilApi
 import ru.skillbranch.sbdelivery.R
-import ru.skillbranch.sbdelivery.aop.LogAspect
 import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
-import ru.skillbranch.sbdelivery.screens.stuff.lablayouts.*
+import ru.skillbranch.sbdelivery.screens.stuff.lablayouts.LayoutsCodelab
+import ru.skillbranch.sbdelivery.screens.stuff.lablayouts.TwoTexts
 import ru.skillbranch.sbdelivery.screens.stuff.labstates.TodoActivityScreen
 import ru.skillbranch.sbdelivery.screens.stuff.labstates.ui.StateCodelabTheme
 

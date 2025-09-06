@@ -105,7 +105,6 @@ fun CartScreen(state: CartFeature.State, accept: (Msg) -> Unit) {
                     }
                 }
             }
-
         }
 
         is CartUiState.Empty -> Box(
@@ -136,7 +135,7 @@ fun CartScreen(state: CartFeature.State, accept: (Msg) -> Unit) {
             },
             backgroundColor = Color.White,
             contentColor = MaterialTheme.colors.primary,
-            title = { Text(text = "Вы уверены?") },
+            title = { Text(text = "Вы уверены?", color = MaterialTheme.colors.secondary) },
             text = { Text(text = "Вы точно хотите удалить ${state.confirmDialog.title} из корзины") },
             buttons = {
                 Row {

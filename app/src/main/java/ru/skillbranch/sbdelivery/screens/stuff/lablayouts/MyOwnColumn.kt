@@ -8,7 +8,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import ru.skillbranch.sbdelivery.screens.stuff.lablayouts.ui.LayoutsCodelabTheme
+
+// https://developer.android.com/codelabs/jetpack-compose-layouts#6
 
 @Composable
 fun MyOwnColumn(
@@ -23,7 +26,7 @@ fun MyOwnColumn(
         // List of measured children
         val placeables = measurables.map { measurable ->
             // Measure each child
-            measurable.measure(constraints)
+            measurable.measure(constraints.offset(vertical = -16))
         }
         // Now that you have the list of measured children in our logic,
         // before positioning them on the screen, you need to calculate

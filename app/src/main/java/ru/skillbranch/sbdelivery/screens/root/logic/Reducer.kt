@@ -16,7 +16,7 @@ fun RootState.reduceNavigate(msg: NavCmd): Pair<RootState, Set<Eff>> {
     Log.v(LogAspect.tag, ">>>--------RootState.reduceNavigate")
     // todo: убрать временный костыль
     if(msg is NavCmd.To && (msg.route == "profile" || msg.route == "order"
-                || msg.route == "notifications" || msg.route == "about")) {
+                || msg.route == "notifications")) {
         Log.v(LogAspect.tag, "Экран ${msg.route} еще не реализован")
         Log.v(LogAspect.tag, "<<<--------RootState.reduceNavigate")
         return this to setOf(Eff.Notification.Text("Not yet implemented (${msg.route})"))

@@ -86,7 +86,7 @@ fun NavigationDrawer(
                     Icon(
                         tint = MaterialTheme.colors.onBackground,
                         painter = painterResource(id = R.drawable.ic_baseline_exit_to_app_24),
-                        contentDescription = "exit"
+                        contentDescription = "Logout"
                     )
                 }
             }

@@ -50,7 +50,6 @@ fun MenuScreen(state: MenuFeature.State, accept: (Msg) -> Unit) {
     // of key1 and must be reversed or cleaned up if key1 changes or
     // if the DisposableEffect leaves the composition
     DisposableEffect(key1 = dispatcher){ // first launch after compose RenderFunction
-
         Log.e("XXX", "MenuScreen. Add back callback")
         dispatcher.addCallback(backCallback)
         // Video-2 t.c. 01:51:00.
@@ -62,7 +61,7 @@ fun MenuScreen(state: MenuFeature.State, accept: (Msg) -> Unit) {
 
     LazyGrid(
         items = state.current,
-        itemsInRow = 3,
+        /*itemsInRow = 3,*/
         cellsPadding = 16.dp
     ) { category ->
         MenuItem(item = category, onClick = {

@@ -75,8 +75,8 @@ fun BodyContent(modifier: Modifier = Modifier) {
         // сначала для Row будет задана разметка размером 300х300, а затем от
         // этой площадки отрежется с каждой стороны по 16. Для StaggeredGrid-контента
         // останется площадка размером 268х268.
-        .size(300.dp)
-        .padding(16.dp)
+        /*.size(300.dp)
+        .padding(16.dp)*/
         //--------------------
         // Variant 2. In this case, the constraints that the scrollable Row and
         // padding had originally will be coerced to the size constraints to measure

@@ -25,8 +25,8 @@ object HomeFeature {
 
     sealed class Msg {
         data class ShowRecommended(val dishes: List<DishItem>) : Msg()
-        data class ShowBest(val dishes: List<DishItem>):Msg()
-        data class ShowPopular(val dishes: List<DishItem>):Msg()
+        data class ShowBest(val dishes: List<DishItem>) : Msg()
+        data class ShowPopular(val dishes: List<DishItem>) : Msg()
     }
 }
 
