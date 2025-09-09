@@ -85,6 +85,7 @@ dependencies {
 
     // IMAGE LOADER
     implementation(libs.coil.compose)
+    implementation(libs.coil.network)
     implementation(libs.coil.svg)
 
     // DI
