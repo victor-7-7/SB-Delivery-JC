@@ -1,22 +1,19 @@
 package ru.skillbranch.sbdelivery.screens.stuff.lablayouts
 
-import androidx.compose.foundation.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Card
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +51,7 @@ fun LayoutsCodelab() {
     ) { innerPadding ->
         BodyContent(Modifier.padding(innerPadding))
     }*/
+
     BodyContent()
 }
 
@@ -117,10 +115,10 @@ fun StaggeredGrid(
     ) { measurables, constraints ->
 
         // Keep track of the width of each row
-        val rowWidths = IntArray(rows) { 0 }
+        val rowWidths = IntArray(rows)
 
         // Keep track of the max height of each row
-        val rowHeights = IntArray(rows) { 0 }
+        val rowHeights = IntArray(rows)
 
         // Don't constrain child views further, measure them with given constraints
         // List of measured children
@@ -155,7 +153,7 @@ fun StaggeredGrid(
 
         // Y of each row, based on the height accumulation of previous rows
         // Вычисляем У-позицию каждого ряда в сетке
-        val rowY = IntArray(rows) { 0 }
+        val rowY = IntArray(rows)
         for (i in 1 until rows) {
             rowY[i] = rowY[i - 1] + rowHeights[i - 1]
         }
@@ -165,7 +163,7 @@ fun StaggeredGrid(
         layout(width, height) {
             // x co-ord we have placed up to, per row
             // Создаем массив из трех (rows) элементов и заполняем его нулями
-            val rowX = IntArray(rows) { 0 }
+            val rowX = IntArray(rows)
 
             placeables.forEachIndexed { index, placeable ->
                 val row = index % rows
@@ -196,7 +194,7 @@ fun Chip(modifier: Modifier = Modifier, text: String) {
             Box(
                 modifier = Modifier
                     .size(16.dp, 16.dp)
-                    .background(color = MaterialTheme.colors.secondary)
+                    .background(color = MaterialTheme.colorScheme.secondary)
             )
             Spacer(Modifier.width(4.dp))
             Text(text = text)

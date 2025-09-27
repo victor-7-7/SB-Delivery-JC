@@ -1,13 +1,8 @@
 package ru.skillbranch.sbdelivery.screens.stuff.labstates
 
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.Modifier
-import androidx.compose.material.*
 
 val todoViewModel = TodoViewModel()
 
@@ -15,7 +10,6 @@ val todoViewModel = TodoViewModel()
 @ExperimentalAnimationApi
 @Composable
 fun TodoActivityScreen() {
-
     TodoScreen(
         items = todoViewModel.todoItems,
         currentlyEditing = todoViewModel.currentEditItem,

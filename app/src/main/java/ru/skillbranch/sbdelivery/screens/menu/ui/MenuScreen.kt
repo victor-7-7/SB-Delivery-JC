@@ -10,7 +10,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.unit.dp
-import coil.annotation.ExperimentalCoilApi
+import coil3.annotation.ExperimentalCoilApi
 import ru.skillbranch.sbdelivery.screens.components.LazyGrid
 import ru.skillbranch.sbdelivery.screens.menu.logic.MenuFeature
 import ru.skillbranch.sbdelivery.screens.root.logic.Msg

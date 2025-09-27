@@ -6,7 +6,7 @@ import java.io.Serializable
 
 @LogClassMethods
 object HomeFeature {
-    const val route: String = "home"
+    const val ROUTE: String = "home"
 
     fun initialState(): State = State()
     fun initialEffects(): Set<Eff> = setOf(Eff.SyncRecommended, Eff.FindBest, Eff.FindPopular)

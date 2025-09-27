@@ -9,7 +9,7 @@ import java.io.Serializable
 
 @LogClassMethods
 object DishFeature {
-    const val route = "dish"
+    const val ROUTE = "dish"
 
     fun initialState(id: String, title: String): State = State(id, title)
     fun initialEffects(id: String): Set<Eff> = setOf(Eff.LoadDish(id), Eff.LoadReviews(id))

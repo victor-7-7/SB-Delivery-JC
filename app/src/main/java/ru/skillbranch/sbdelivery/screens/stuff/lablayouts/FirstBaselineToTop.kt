@@ -2,7 +2,7 @@ package ru.skillbranch.sbdelivery.screens.stuff.lablayouts
 
 import ru.skillbranch.sbdelivery.screens.stuff.lablayouts.ui.LayoutsCodelabTheme
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Text
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.AlignmentLine
@@ -14,9 +14,7 @@ import androidx.compose.ui.unit.dp
 
 // https://developer.android.com/codelabs/jetpack-compose-layouts#6
 
-// then => concatenates this modifier with another
-fun Modifier.firstBaselineToTop(firstBaselineToTop: Dp) = this.then(
-    layout { measurable, constraints ->
+fun Modifier.firstBaselineToTop(firstBaselineToTop: Dp) = this.layout { measurable, constraints ->
         // Measure the composable by calling measurable.measure(constraints).
         // When calling measure(constraints), you can pass in the given constraints
         // of the composable available in the constraints lambda parameter or create
@@ -46,7 +44,7 @@ fun Modifier.firstBaselineToTop(firstBaselineToTop: Dp) = this.then(
             placeable.placeRelative(0, placeableY)
         }
     }
-)
+
 
 // To verify this works as expected, you can use this modifier on a Text composable
 

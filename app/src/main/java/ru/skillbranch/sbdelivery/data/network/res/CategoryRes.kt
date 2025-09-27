@@ -5,9 +5,9 @@ import ru.skillbranch.sbdelivery.data.db.entity.CategoryPersist
 
 
 data class CategoryRes(
-    @Json(name = "categoryId")
+    @param:Json(name = "categoryId")
     val id: String,
-    @Json(name = "name")
+    @param:Json(name = "name")
     val title: String,
     val order: Int,
     val icon: String?,

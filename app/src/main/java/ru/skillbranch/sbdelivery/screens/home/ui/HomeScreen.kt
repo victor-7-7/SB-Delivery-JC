@@ -6,8 +6,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Card
-import androidx.compose.material.Text
+import androidx.compose.material3.Card
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -16,7 +16,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil.annotation.ExperimentalCoilApi
+import coil3.annotation.ExperimentalCoilApi
 import ru.skillbranch.sbdelivery.screens.home.logic.HomeFeature
 import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 import ru.skillbranch.sbdelivery.R
@@ -30,7 +30,7 @@ import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 @ExperimentalComposeUiApi
 @Composable
 fun HomeScreen(state: HomeFeature.State, accept: (Msg) -> Unit) {
-    Log.w(LogAspect.tag, ">>>--------HomeScreen() Params: [state = $state]".doMoreClean())
+    Log.w(LogAspect.TAG, ">>>--------HomeScreen() Params: [state = $state]".doMoreClean())
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -119,7 +119,7 @@ fun HomeScreen(state: HomeFeature.State, accept: (Msg) -> Unit) {
             )
         }
     }
-    Log.w(LogAspect.tag, "<<<--------HomeScreen()")
+    Log.w(LogAspect.TAG, "<<<--------HomeScreen()")
 }
 
 @ExperimentalCoilApi

@@ -12,7 +12,7 @@ import ru.skillbranch.sbdelivery.screens.root.logic.ScreenState
 fun Set<DishFeature.Eff>.toEffs(): Set<Eff> = mapTo(HashSet(), Eff::Dish)
 
 fun DishFeature.State.reduce(msg: DishFeature.Msg, root: RootState): Pair<RootState, Set<Eff>> {
-    Log.v(LogAspect.tag, ">>>--------DishFeature.State.reduce()")
+    Log.v(LogAspect.TAG, ">>>--------DishFeature.State.reduce()")
     val (dishState, effs) = selfReduce(msg)
     // Блок copy(dishState = dishState) будет выполнен на экземпляре ScreenState.Dish,
     // который имеет свойство dishState типа DishFeature.State
@@ -21,13 +21,13 @@ fun DishFeature.State.reduce(msg: DishFeature.Msg, root: RootState): Pair<RootSt
     val msgV = "$msg".doMoreClean()
     val pairF = "${pair.first}".doMoreClean()
     val pairS = "${pair.second}".doMoreClean()
-    Log.v(LogAspect.tag,  "Params(reduce): [root = $rootV] [msg = $msgV] | Return Value: pairF => $pairF *** pairS => $pairS")
-    Log.v(LogAspect.tag, "<<<--------DishFeature.State.reduce()")
+    Log.v(LogAspect.TAG,  "Params(reduce): [root = $rootV] [msg = $msgV] | Return Value: pairF => $pairF *** pairS => $pairS")
+    Log.v(LogAspect.TAG, "<<<--------DishFeature.State.reduce()")
     return pair
 }
 
 fun DishFeature.State.selfReduce(msg: DishFeature.Msg): Pair<DishFeature.State, Set<Eff>> {
-    Log.v(LogAspect.tag, ">>>--------DishFeature.State.selfReduce()")
+    Log.v(LogAspect.TAG, ">>>--------DishFeature.State.selfReduce()")
     val pair = when (msg) {
         is DishFeature.Msg.ShowDish -> copy(content = DishUiState.Value(msg.dish)) to emptySet()
 
@@ -65,7 +65,7 @@ fun DishFeature.State.selfReduce(msg: DishFeature.Msg): Pair<DishFeature.State, 
         }
     }
     val pairV = "$pair".replace("ru.skillbranch.sbdelivery.screens.", "")
-    Log.v(LogAspect.tag,  "Params(selfReduce): [msg = $msg]| Return Value: $pairV")
-    Log.v(LogAspect.tag, "<<<--------DishFeature.State.selfReduce()")
+    Log.v(LogAspect.TAG,  "Params(selfReduce): [msg = $msg]| Return Value: $pairV")
+    Log.v(LogAspect.TAG, "<<<--------DishFeature.State.selfReduce()")
     return pair
 }

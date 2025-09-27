@@ -1,7 +1,7 @@
 package ru.skillbranch.sbdelivery.data.db.dao
 
 import androidx.room.*
-import androidx.room.OnConflictStrategy.REPLACE
+import androidx.room.OnConflictStrategy.Companion.REPLACE
 import kotlinx.coroutines.flow.Flow
 import ru.skillbranch.sbdelivery.data.db.entity.CategoryItemDV
 import ru.skillbranch.sbdelivery.data.db.entity.CategoryPersist

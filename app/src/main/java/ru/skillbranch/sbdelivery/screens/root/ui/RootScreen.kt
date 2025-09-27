@@ -7,17 +7,31 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil.annotation.ExperimentalCoilApi
+import coil3.annotation.ExperimentalCoilApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.skillbranch.sbdelivery.aop.LogAspect
 import ru.skillbranch.sbdelivery.aop.doMoreClean
@@ -32,9 +46,13 @@ import ru.skillbranch.sbdelivery.screens.favorites.ui.FavoriteScreen
 import ru.skillbranch.sbdelivery.screens.home.ui.HomeScreen
 import ru.skillbranch.sbdelivery.screens.menu.ui.MenuScreen
 import ru.skillbranch.sbdelivery.screens.root.RootViewModel
-import ru.skillbranch.sbdelivery.screens.root.logic.*
+import ru.skillbranch.sbdelivery.screens.root.logic.Eff
+import ru.skillbranch.sbdelivery.screens.root.logic.Msg
+import ru.skillbranch.sbdelivery.screens.root.logic.NavCmd
+import ru.skillbranch.sbdelivery.screens.root.logic.RootState
+import ru.skillbranch.sbdelivery.screens.root.logic.ScreenState
 import ru.skillbranch.sbdelivery.screens.stuff.StuffScreen
-import java.util.*
+import java.util.Locale
 
 @ExperimentalCoroutinesApi
 @ExperimentalCoilApi
@@ -44,28 +62,21 @@ import java.util.*
 @FlowPreview
 @Composable
 fun RootScreen(vm: RootViewModel) {
-    Log.w(LogAspect.tag, ">>>--------RootScreen() Params: [vm = RootViewModel]")
-    val scaffoldState = rememberScaffoldState()
+    Log.w(LogAspect.TAG, ">>>--------RootScreen() Params: [vm = RootViewModel]")
+    val snackbarHostState = remember { SnackbarHostState() }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
     // Video-2 t.c. 00:43:10
     LaunchedEffect(key1 = Unit) {
         launch {
             vm.notifications
-                .collect { notification -> renderNotification(notification, scaffoldState, vm) }
+                .collect { notification -> renderNotification(notification, snackbarHostState, vm) }
         }
     }
 
-    Scaffold(
-        scaffoldState = scaffoldState,
-        topBar = {
-            AppbarHost(vm, onToggleDrawer = {
-                val drawerState = scaffoldState.drawerState
-                if (drawerState.isOpen) scope.launch { drawerState.close() }
-                else scope.launch { drawerState.open() }
-            })
-        },
-        content = { pads -> ContentHost(vm, pads) },
+    ModalNavigationDrawer(
+        drawerState = drawerState,
         drawerContent = {
             val state = vm.stateFlow.collectAsState().value
             NavigationDrawer(
@@ -78,66 +89,76 @@ fun RootScreen(vm: RootViewModel) {
                 if(state.currentRoute == route) return@NavigationDrawer
                 if (route == "about") { vm.accept(Msg.ShowAbout) }
                 else { vm.navigate(NavCmd.To(route)) }
-                scope.launch { scaffoldState.drawerState.close() }
+                scope.launch { drawerState.close() }
             }
         },
-        drawerScrimColor = MaterialTheme.colors.primaryVariant.copy(alpha = DrawerDefaults.ScrimOpacity),
-        snackbarHost = { host ->
-            SnackbarHost(
-                hostState = host,
-                snackbar = {
-                    Snackbar(
-                        backgroundColor = MaterialTheme.colors.onPrimary,
-                        action = {
-                            TextButton(
-                                onClick = { host.currentSnackbarData?.performAction() }
-                            ) {
-                                Text(
-                                    text = host.currentSnackbarData?.actionLabel?.uppercase(Locale.getDefault())
-                                        ?: "",
-                                    color = MaterialTheme.colors.secondary,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                        },
-                        content = {
-                            Text(
-                                text = host.currentSnackbarData?.message ?: "",
-                                color = MaterialTheme.colors.onBackground
-                            )
-                        },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                    )
+        /*scrimColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = DrawerDefaults.ScrimOpacity)*/
+    ) {
+        Scaffold(
+            topBar = {
+                AppbarHost(vm, onToggleDrawer = {
+                    val drawerState = drawerState
+                    if (drawerState.isOpen) scope.launch { drawerState.close() }
+                    else scope.launch { drawerState.open() }
                 })
-        },
-    )
-    Log.w(LogAspect.tag, "<<<--------RootScreen()")
+            },
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackbarHostState,
+                    snackbar = {
+                        Snackbar(
+                            containerColor = MaterialTheme.colorScheme.onPrimary,
+                            action = {
+                                TextButton(
+                                    onClick = { snackbarHostState.currentSnackbarData?.performAction() }
+                                ) {
+                                    Text(
+                                        text = snackbarHostState.currentSnackbarData?.visuals?.actionLabel?.uppercase(Locale.getDefault()) ?: "",
+                                        color = MaterialTheme.colorScheme.secondary,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                }
+                            },
+                            content = {
+                                Text(
+                                    text = snackbarHostState.currentSnackbarData?.visuals?.message ?: "",
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+                            },
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
+                    })
+            },
+            content = { pads -> ContentHost(vm, pads) },
+        )
+    }
+    Log.w(LogAspect.TAG, "<<<--------RootScreen()")
 }
 
 @ExperimentalCoroutinesApi
 @FlowPreview
 private suspend fun renderNotification(
     notification: Eff.Notification,
-    scaffoldState: ScaffoldState,
+    snackbarHostState: SnackbarHostState,
     vm: RootViewModel
 ) {
-    Log.w(LogAspect.tag, ">>>--------RootScreen.renderNotification()")
+    Log.w(LogAspect.TAG, ">>>--------RootScreen.renderNotification()")
     // В компоузе метод showSnackbar показывает бар и затем возвращает результат
     // SnackbarResult.Dismissed (если истек таймаут или юзер смахнул снэкбар)
     // или SnackbarResult.ActionPerformed (если юзер тапнул кнопку экшн)
     val result = when (notification) {
         is Eff.Notification.Text -> {
-            Log.w(LogAspect.tag, "Show Text Notification. Snackbar: [message = ${notification.message}]")
-            scaffoldState.snackbarHostState.showSnackbar(notification.message)
+            Log.w(LogAspect.TAG, "Show Text Notification. Snackbar: [message = ${notification.message}]")
+            snackbarHostState.showSnackbar(notification.message)
         }
         is Eff.Notification.Action -> {
             val (message, label) = notification
-            Log.w(LogAspect.tag, "Show Action Notification. Snackbar: [message = $message] [actionLabel = $label]")
-            scaffoldState.snackbarHostState.showSnackbar(message, label)
+            Log.w(LogAspect.TAG, "Show Action Notification. Snackbar: [message = $message] [actionLabel = $label]")
+            snackbarHostState.showSnackbar(message, label)
         }
         is Eff.Notification.Error -> {
             val (message, label) = notification
-            scaffoldState.snackbarHostState.showSnackbar(message, label)
+            snackbarHostState.showSnackbar(message, label)
         }
     }
 
@@ -145,7 +166,7 @@ private suspend fun renderNotification(
         SnackbarResult.ActionPerformed -> {
             when (notification) {
                 is Eff.Notification.Action -> {
-                    Log.w(LogAspect.tag, "Action Notification Result: accept [action = ${notification.action}]")
+                    Log.w(LogAspect.TAG, "Action Notification Result: accept [action = ${notification.action}]")
                     vm.accept(notification.action)
                 }
                 is Eff.Notification.Error -> notification.action?.let(vm::accept)
@@ -154,7 +175,7 @@ private suspend fun renderNotification(
         }
         SnackbarResult.Dismissed -> { /* dismissed, no action needed */ }
     }
-    Log.w(LogAspect.tag, "<<<--------RootScreen.renderNotification()")
+    Log.w(LogAspect.TAG, "<<<--------RootScreen.renderNotification()")
 }
 
 @Composable
@@ -163,7 +184,7 @@ fun Navigation(
     modifier: Modifier = Modifier,
     content: @Composable (ScreenState) -> Unit
 ) {
-    Log.w(LogAspect.tag, ">>>--------Navigation() Params: [currScrSt = $currScrSt]".doMoreClean())
+    Log.w(LogAspect.TAG, ">>>--------Navigation() Params: [currScrSt = $currScrSt]".doMoreClean())
     // Как бы "локальная" переменная функции. На самом деле ее значение
     // будет восстановлено при вызове функции в то значение, которое она
     // имела при предыдущем вызове функции
@@ -181,7 +202,7 @@ fun Navigation(
             content(currScrSt)
         }
     }
-    Log.w(LogAspect.tag, "<<<--------Navigation()")
+    Log.w(LogAspect.TAG, "<<<--------Navigation()")
 }
 
 @ExperimentalCoroutinesApi
@@ -192,7 +213,7 @@ fun Navigation(
 @FlowPreview
 @Composable
 fun ContentHost(vm: RootViewModel, pads: PaddingValues) {
-    Log.w(LogAspect.tag, ">>>--------ContentHost() Params: [vm = RootViewModel]")
+    Log.w(LogAspect.TAG, ">>>--------ContentHost() Params: [vm = RootViewModel]")
     // collectAsState => Collects values from this StateFlow and represents its
     // latest value via State. The StateFlow.value is used as an initial value.
     // Every time there would be new value posted into the StateFlow the returned
@@ -250,7 +271,7 @@ fun ContentHost(vm: RootViewModel, pads: PaddingValues) {
             is ScreenState.Stuff -> StuffScreen(state = currScrSt.stuffState, accept = vm::accept)
         }
     }
-    Log.w(LogAspect.tag, "<<<--------ContentHost()")
+    Log.w(LogAspect.TAG, "<<<--------ContentHost()")
 }
 
 
@@ -260,7 +281,7 @@ fun ContentHost(vm: RootViewModel, pads: PaddingValues) {
 @FlowPreview
 @Composable
 fun AppbarHost(vm: RootViewModel, onToggleDrawer: () -> Unit) {
-    Log.w(LogAspect.tag, ">>>--------AppbarHost() Params: [vm = RootViewModel]")
+    Log.w(LogAspect.TAG, ">>>--------AppbarHost() Params: [vm = RootViewModel]")
     // collectAsState => Collects values from this StateFlow and represents its
     // latest value via State. The StateFlow.value is used as an initial value.
     // Every time there would be new value posted into the StateFlow the returned
@@ -317,5 +338,5 @@ fun AppbarHost(vm: RootViewModel, onToggleDrawer: () -> Unit) {
             onDrawer = onToggleDrawer
         )
     }
-    Log.w(LogAspect.tag, "<<<--------AppbarHost()")
+    Log.w(LogAspect.TAG, "<<<--------AppbarHost()")
 }

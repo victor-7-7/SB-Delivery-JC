@@ -25,8 +25,8 @@ class LogAspect {
         // The string literal "\(hello\)" is illegal and leads to a compile-time error;
         // in order to match the string (hello) the string literal "\\(hello\\)" must be used
         val regex = Pattern.compile("\\(dishes=\\[.*").toRegex()
-        const val replacement = "(dishes=[%%%список из блюд%%%])"
-        const val tag = "AspectJ"
+        const val REPLACEMENT = "(dishes=[%%%список из блюд%%%])"
+        const val TAG = "AspectJ"
     }
 
     private val gson: Gson = GsonBuilder().setPrettyPrinting().create()
@@ -63,14 +63,14 @@ class LogAspect {
                 // Ищем в строке-значении параметра v вхождение подстроки "(dishes=[" и если находим,
                 // то меняем оставшуюся часть (от вхождения и до конца v-строки) на заглушку.
                 // Дело в том, что dishes-список движок не показывает полностью, а обрезает
-                val pv = "$v".replace(regex, replacement)
+                val pv = "$v".replace(regex, REPLACEMENT)
                     .replace("ru.skillbranch.sbdelivery.screens.", "")
                     .replace("ru.skillbranch.sbdelivery.repository.", "")
                 paramsStr += "[${paramsNames[idx]} = $pv]"
             }
             val retN = signature.returnType.simpleName
-            Log.i(tag,  "$preamble | Method: ${method.name} | Params: $paramsStr | Return Type: $retN")
-            Log.d(tag,  "=========================\n")
+            Log.i(TAG,  "$preamble | Method: ${method.name} | Params: $paramsStr | Return Type: $retN")
+            Log.d(TAG,  "=========================\n")
         }
     }
 
@@ -85,7 +85,7 @@ class LogAspect {
     }*/
 }
 
-fun String.doMoreClean() = replace(LogAspect.regex, LogAspect.replacement)
+fun String.doMoreClean() = replace(LogAspect.regex, LogAspect.REPLACEMENT)
     .replace("ru.skillbranch.sbdelivery.screens.", "")
     .replace("ru.skillbranch.sbdelivery.repository.", "")
 

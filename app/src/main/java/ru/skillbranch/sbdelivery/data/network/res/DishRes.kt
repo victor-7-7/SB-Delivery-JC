@@ -14,7 +14,7 @@ data class DishRes(
     val category: String,
     val commentsCount: Int?,
     val active: Boolean,
-    @Json(name = "isRecommendation")
+    @param:Json(name = "isRecommendation")
     val isRecommended: Boolean = false,
     val createdAt: Long,
     val updatedAt: Long

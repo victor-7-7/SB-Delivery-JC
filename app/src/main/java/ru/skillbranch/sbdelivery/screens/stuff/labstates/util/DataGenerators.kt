@@ -15,6 +15,6 @@ fun generateRandomTodoItem(): TodoItem {
         "Build stateless composables",
         "Use state from stateless composables"
     ).random()
-    val icon = TodoIcon.values().random()
+    val icon = TodoIcon.entries.toTypedArray().random()
     return TodoItem(message, icon)
 }

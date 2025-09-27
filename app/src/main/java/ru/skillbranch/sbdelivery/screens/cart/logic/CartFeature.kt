@@ -11,7 +11,7 @@ object CartFeature {
     fun initialState(): State  = State()
     fun initialEffects(): Set<Eff> = setOf(Eff.LoadCart)
 
-    const val route: String = "cart"
+    const val ROUTE: String = "cart"
 
     data class State(
         val promo:String = "",

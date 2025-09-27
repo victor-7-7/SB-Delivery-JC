@@ -13,12 +13,12 @@ import ru.skillbranch.sbdelivery.screens.stuff.StuffFeature
 import java.lang.IllegalStateException
 
 fun RootState.reduceNavigate(msg: NavCmd): Pair<RootState, Set<Eff>> {
-    Log.v(LogAspect.tag, ">>>--------RootState.reduceNavigate")
+    Log.v(LogAspect.TAG, ">>>--------RootState.reduceNavigate")
     // todo: убрать временный костыль
     if(msg is NavCmd.To && (msg.route == "profile" || msg.route == "order"
                 || msg.route == "notifications")) {
-        Log.v(LogAspect.tag, "Экран ${msg.route} еще не реализован")
-        Log.v(LogAspect.tag, "<<<--------RootState.reduceNavigate")
+        Log.v(LogAspect.TAG, "Экран ${msg.route} еще не реализован")
+        Log.v(LogAspect.TAG, "<<<--------RootState.reduceNavigate")
         return this to setOf(Eff.Notification.Text("Not yet implemented (${msg.route})"))
     }
     // поскольку мы уходим с текущего экрана на другой (у нас навигационный мессидж),
@@ -69,14 +69,14 @@ fun RootState.reduceNavigate(msg: NavCmd): Pair<RootState, Set<Eff>> {
         }
 
         NavCmd.ToCart -> {
-            val newState = screenStateFactory<ScreenState.Cart>(CartFeature.route) {
+            val newState = screenStateFactory<ScreenState.Cart>(CartFeature.ROUTE) {
                 copy(cartState = CartFeature.initialState())
             }
             newState to newState.currentScrSt.initialEffects()
         }
 
         is NavCmd.ToCategory -> {
-            val newState = screenStateFactory<ScreenState.Dishes>(DishesFeature.route) {
+            val newState = screenStateFactory<ScreenState.Dishes>(DishesFeature.ROUTE) {
                 copy(dishesState = DishesFeature.initialState(title = msg.title, category = msg.id))
             }
             val newEffs = DishesFeature.initialEffects(msg.id).mapTo(HashSet(), Eff::Dishes)
@@ -84,7 +84,7 @@ fun RootState.reduceNavigate(msg: NavCmd): Pair<RootState, Set<Eff>> {
         }
 
         is NavCmd.ToDishItem -> {
-            val newState = screenStateFactory<ScreenState.Dish>(DishFeature.route) {
+            val newState = screenStateFactory<ScreenState.Dish>(DishFeature.ROUTE) {
                 copy(dishState = DishFeature.initialState(id = msg.id, title = msg.title))
             }
             newState to newState.currentScrSt.initialEffects()
@@ -98,31 +98,31 @@ fun RootState.reduceNavigate(msg: NavCmd): Pair<RootState, Set<Eff>> {
             // Обновляем промежуточный стейт в специфичном для каждого конкретного стейта блоке кода
             val newState = when (msg.route) {
 
-                HomeFeature.route -> {
+                HomeFeature.ROUTE -> {
                     transitionalState.updateCurrentScreenState<ScreenState.Home> {
                         copy(homeState = HomeFeature.initialState())
                     }
                 }
 
-                MenuFeature.route -> {
+                MenuFeature.ROUTE -> {
                     transitionalState.updateCurrentScreenState<ScreenState.Menu> {
                         copy(menuState = MenuFeature.initialState())
                     }
                 }
 
-                FavoriteFeature.route -> {
+                FavoriteFeature.ROUTE -> {
                     transitionalState.updateCurrentScreenState<ScreenState.Favorites> {
                         copy(dishesState = FavoriteFeature.initialState())
                     }
                 }
 
-                CartFeature.route -> {
+                CartFeature.ROUTE -> {
                     transitionalState.updateCurrentScreenState<ScreenState.Cart> {
                         copy(cartState = CartFeature.initialState())
                     }
                 }
 
-                StuffFeature.route -> {
+                StuffFeature.ROUTE -> {
                     transitionalState.updateCurrentScreenState<ScreenState.Stuff> {
                         copy(stuffState = StuffFeature.initialState())
                     }
@@ -139,8 +139,8 @@ fun RootState.reduceNavigate(msg: NavCmd): Pair<RootState, Set<Eff>> {
     val msgV = "$msg".doMoreClean()
     val pairF = "${pair.first}".doMoreClean()
     val pairS = "${pair.second}".doMoreClean()
-    Log.v(LogAspect.tag,  "Params(reduceNavigate): [msg = $msgV]| Return Value: pairF => $pairF *** pairS => $pairS")
-    Log.v(LogAspect.tag, "<<<--------RootState.reduceNavigate")
+    Log.v(LogAspect.TAG,  "Params(reduceNavigate): [msg = $msgV]| Return Value: pairF => $pairF *** pairS => $pairS")
+    Log.v(LogAspect.TAG, "<<<--------RootState.reduceNavigate")
     return pair
 }
 

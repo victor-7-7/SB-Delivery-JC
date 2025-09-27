@@ -5,9 +5,9 @@ import ru.skillbranch.sbdelivery.screens.stuff.lablayouts.ui.LayoutsCodelabTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Button
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -94,7 +94,7 @@ fun ConstraintLayoutContentExample2() {
             text = "Text",
             fontSize = 24.sp,
             style = TextStyle(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colors.onPrimary,
+            color = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
             .background(Color.Blue, shape = RoundedCornerShape(4.dp))
             .constrainAs(text) {
@@ -130,7 +130,7 @@ fun LargeConstraintLayout() {
         val guideline = createGuidelineFromStart(fraction = 0.5f)
         Text(
             text = "This is a very very very very very very very long text",
-            color = MaterialTheme.colors.onPrimary,
+            color = MaterialTheme.colorScheme.onPrimary,
             modifier =
             Modifier.constrainAs(text) {
                 //-------------- Var 1 ------------------

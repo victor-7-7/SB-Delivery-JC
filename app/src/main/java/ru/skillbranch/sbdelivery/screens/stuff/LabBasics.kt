@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.*
+import androidx.compose.material3.*
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,7 +36,7 @@ fun BasicsMain(content: @Composable () -> Unit) {
 // Here $it represents the list index
 @Composable
 fun BasicsContent(names: List<String> = List(100) { "Hello Android #$it !" }) {
-    val counterState = remember { mutableStateOf(0) }
+    val counterState = remember { mutableIntStateOf(0) }
     // You can think of this as if UI elements are emitted
     // by calling the composable functions
     Column(modifier = Modifier.fillMaxHeight()) {
@@ -48,9 +49,9 @@ fun BasicsContent(names: List<String> = List(100) { "Hello Android #$it !" }) {
             // externally from the controlling composable. State that is not interesting
             // to a composable caller should be internal.
             // The source of truth belongs to whoever creates and controls that state.
-            count = counterState.value,
+            count = counterState.intValue,
             updateCount = { newCount ->
-                counterState.value = newCount
+                counterState.intValue = newCount
             }
         // Юзер кликает по кнопке в Counter и срабатывает лябда из параметра
         // updateCount. Она обновляет counterState. Это в свою очередь заставляет
@@ -68,7 +69,7 @@ fun NameList(names: List<String>, modifier: Modifier = Modifier) {
     LazyColumn(modifier = modifier) {
         items(names) {name ->
             Greeting(name = name)
-            Divider(color = Color.Black)
+            HorizontalDivider(Modifier, DividerDefaults.Thickness, color = Color.Black)
         }
     }
 }
@@ -95,7 +96,7 @@ fun Greeting(name: String) {
         // Поскольку в StuffScreen мы завернули лейаут в AppTheme,
         // которая производна от MaterialTheme, то темные атрибуты
         // будут доступны любому виджету лейаута активити
-        style = MaterialTheme.typography.h5
+        style = MaterialTheme.typography.titleLarge
     )
 }
 
@@ -108,7 +109,7 @@ fun Counter(count: Int, updateCount: (Int) -> Unit) {
     Button(
         onClick = { updateCount(count + 1) },
         colors = ButtonDefaults.buttonColors(
-            backgroundColor = if (count > 5) Color.Green else Color.White
+            containerColor = if (count > 5) Color.Green else Color.White
         )
     ) {
         Text("I've been clicked $count times")

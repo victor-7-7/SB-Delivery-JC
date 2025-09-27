@@ -7,7 +7,7 @@ import java.io.Serializable
 
 @LogClassMethods
 object DishesFeature {
-    const val route: String = "dishes"
+    const val ROUTE: String = "dishes"
 
     fun initialState(title: String, category: String): DishesState =
         DishesState(title = title, category = category)

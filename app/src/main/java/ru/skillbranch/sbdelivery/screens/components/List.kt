@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil3.annotation.ExperimentalCoilApi
 import ru.skillbranch.sbdelivery.domain.DishItem
 import ru.skillbranch.sbdelivery.screens.components.items.ProductItem
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
@@ -103,6 +104,7 @@ fun <T> LazyGrid(
     }
 }
 
+@OptIn(ExperimentalCoilApi::class)
 @Preview
 @Composable
 fun GridPreview() {

@@ -13,7 +13,7 @@ import ru.skillbranch.sbdelivery.screens.root.logic.ScreenState
 fun Set<CartFeature.Eff>.toEffs(): Set<Eff> = mapTo(HashSet(), Eff::Cart)
 
 fun CartFeature.State.reduce(msg: CartFeature.Msg, root: RootState): Pair<RootState, Set<Eff>> {
-    Log.v(LogAspect.tag, ">>>--------CartFeature.State.reduce()")
+    Log.v(LogAspect.TAG, ">>>--------CartFeature.State.reduce()")
     val (cartState, effs) = selfReduce(msg)
     // Блок copy(cartState = cartState) будет выполнен на экземпляре ScreenState.Cart,
     // который имеет свойство cartState типа CartFeature.State
@@ -22,13 +22,13 @@ fun CartFeature.State.reduce(msg: CartFeature.Msg, root: RootState): Pair<RootSt
     val msgV = "$msg".doMoreClean()
     val pairF = "${pair.first}".doMoreClean()
     val pairS = "${pair.second}".doMoreClean()
-    Log.v(LogAspect.tag,  "Params(reduce): [root = $rootV] [msg = $msgV] | Return Value: pairF => $pairF *** pairS => $pairS")
-    Log.v(LogAspect.tag, "<<<--------CartFeature.State.reduce()")
+    Log.v(LogAspect.TAG,  "Params(reduce): [root = $rootV] [msg = $msgV] | Return Value: pairF => $pairF *** pairS => $pairS")
+    Log.v(LogAspect.TAG, "<<<--------CartFeature.State.reduce()")
     return pair
 }
 
 fun CartFeature.State.selfReduce(msg: CartFeature.Msg): Pair<CartFeature.State, Set<Eff>> {
-    Log.v(LogAspect.tag, ">>>--------CartFeature.State.selfReduce()")
+    Log.v(LogAspect.TAG, ">>>--------CartFeature.State.selfReduce()")
     val pair = when (msg) {
         is CartFeature.Msg.DecrementCount -> this to setOf(CartFeature.Eff.DecrementItem(msg.dishId)).toEffs()
         is CartFeature.Msg.IncrementCount -> this to setOf(CartFeature.Eff.IncrementItem(msg.dishId)).toEffs()
@@ -54,8 +54,8 @@ fun CartFeature.State.selfReduce(msg: CartFeature.Msg): Pair<CartFeature.State, 
     }
     val msgV = "$msg".doMoreClean()
     val pairV = "$pair".replace("ru.skillbranch.sbdelivery.screens.", "")
-    Log.v(LogAspect.tag,  "Params(selfReduce): [msg = $msgV] | Return Value: $pairV")
-    Log.v(LogAspect.tag, "<<<--------CartFeature.State.selfReduce()")
+    Log.v(LogAspect.TAG,  "Params(selfReduce): [msg = $msgV] | Return Value: $pairV")
+    Log.v(LogAspect.TAG, "<<<--------CartFeature.State.selfReduce()")
     return pair
 }
 

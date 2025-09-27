@@ -2,7 +2,7 @@ package ru.skillbranch.sbdelivery.data.db
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import ru.skillbranch.sbdelivery.BuildConfig
+//import ru.skillbranch.sbdelivery.BuildConfig
 import ru.skillbranch.sbdelivery.data.db.dao.CartDao
 import ru.skillbranch.sbdelivery.data.db.dao.CategoriesDao
 import ru.skillbranch.sbdelivery.data.db.dao.DishesDao
@@ -15,7 +15,8 @@ import ru.skillbranch.sbdelivery.data.db.entity.*
 )
 abstract class AppDb : RoomDatabase() {
     companion object {
-        const val DATABASE_NAME = BuildConfig.APPLICATION_ID + ".db"
+        const val DATABASE_NAME = "sbdelivery.db"
+//        const val DATABASE_NAME = BuildConfig.APPLICATION_ID + ".db"
         const val DATABASE_VERSION = 1
     }
     abstract fun dishesDao(): DishesDao

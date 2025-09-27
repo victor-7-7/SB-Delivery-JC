@@ -13,7 +13,7 @@ import ru.skillbranch.sbdelivery.screens.root.logic.ScreenState
 fun Set<FavoriteFeature.Eff>.toEffs(): Set<Eff> = mapTo(HashSet(), Eff::Favorite)
 
 fun DishesState.reduceFavorite(msg: DishesMsg, root: RootState): Pair<RootState, Set<Eff>> {
-    Log.v(LogAspect.tag, ">>>--------DishesState.reduceFavorite()")
+    Log.v(LogAspect.TAG, ">>>--------DishesState.reduceFavorite()")
     val (dishesState, effs) = selfReduce(msg)
     // Блок copy(dishesState = dishesState) будет выполнен на экземпляре ScreenState.Favorites,
     // который имеет свойство dishesState типа DishesState
@@ -22,13 +22,13 @@ fun DishesState.reduceFavorite(msg: DishesMsg, root: RootState): Pair<RootState,
     val msgV = "$msg".doMoreClean()
     val pairF = "${pair.first}".doMoreClean()
     val pairS = "${pair.second}".doMoreClean()
-    Log.v(LogAspect.tag,  "Params(reduce): [msg = $msgV] [root = $rootV] | Return Value: pairF => $pairF *** pairS => $pairS")
-    Log.v(LogAspect.tag, "<<<--------DishesState.reduceFavorite()")
+    Log.v(LogAspect.TAG,  "Params(reduce): [msg = $msgV] [root = $rootV] | Return Value: pairF => $pairF *** pairS => $pairS")
+    Log.v(LogAspect.TAG, "<<<--------DishesState.reduceFavorite()")
     return pair
 }
 
 fun DishesState.selfReduce(msg: DishesMsg): Pair<DishesState, Set<Eff>> {
-    Log.v(LogAspect.tag, ">>>--------DishesState.selfReduce()--Favorite package")
+    Log.v(LogAspect.TAG, ">>>--------DishesState.selfReduce()--Favorite package")
     val pair = when (msg) {
         is DishesMsg.SearchInput -> copy(input = msg.newInput) to emptySet()
         is DishesMsg.SearchSubmit -> copy(uiState = DishesUiState.Loading) to setOf(
@@ -64,8 +64,8 @@ fun DishesState.selfReduce(msg: DishesMsg): Pair<DishesState, Set<Eff>> {
     val msgV = "$msg".doMoreClean()
     val pairF = "${pair.first}".doMoreClean()
     val pairS = "${pair.second}".doMoreClean()
-    Log.v(LogAspect.tag,  "Params(selfReduce): [msg = $msgV] | Return Value: pairF => $pairF *** pairS => $pairS")
-    Log.v(LogAspect.tag, "<<<--------DishesState.selfReduce()--Favorite package")
+    Log.v(LogAspect.TAG,  "Params(selfReduce): [msg = $msgV] | Return Value: pairF => $pairF *** pairS => $pairS")
+    Log.v(LogAspect.TAG, "<<<--------DishesState.selfReduce()--Favorite package")
     return pair
 }
 

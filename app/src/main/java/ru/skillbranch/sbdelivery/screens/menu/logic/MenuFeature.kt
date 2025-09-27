@@ -6,7 +6,7 @@ import java.io.Serializable
 
 @LogClassMethods
 object MenuFeature {
-    const val route: String = "menu"
+    const val ROUTE: String = "menu"
 
     fun initialState(): State = State()
     fun initialEffects(): Set<Eff> = setOf(Eff.FindCategories)

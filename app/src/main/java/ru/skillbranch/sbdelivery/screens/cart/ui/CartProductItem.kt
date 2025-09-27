@@ -6,13 +6,17 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.*
+import androidx.compose.material3.*
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -22,9 +26,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
-import coil.annotation.ExperimentalCoilApi
-import coil.compose.ImagePainter
-import coil.compose.rememberImagePainter
+import coil3.annotation.ExperimentalCoilApi
+import coil3.compose.rememberAsyncImagePainter
+import coil3.compose.rememberConstraintsSizeResolver
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import coil3.request.error
+import coil3.request.placeholder
 import ru.skillbranch.sbdelivery.R
 import ru.skillbranch.sbdelivery.domain.CartItem
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
@@ -40,24 +48,30 @@ fun CartListItem(
 ) {
     Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp)) {
         ConstraintLayout {
-
             val (title, poster, price, stepper) = createRefs()
+            val sizeResolver = rememberConstraintsSizeResolver()
+            val loadSuccess = remember { mutableStateOf(false) }
 
-            // https://google.github.io/accompanist/coil/
-            val painter = rememberImagePainter(
-                data = dish.image,
-                builder = {
-                    crossfade(true)
-                    placeholder(R.drawable.img_empty_place_holder)
-                    error(R.drawable.img_empty_place_holder)
-                }
+            val painter = rememberAsyncImagePainter(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(dish.image)
+                    .crossfade(true)
+                    .placeholder(R.drawable.img_empty_place_holder)
+                    .size(sizeResolver)
+                    .listener(
+                        onSuccess = { request, metadata ->
+                            loadSuccess.value = true
+                        }
+                    )
+                    // Sets a drawable or resource ID to be displayed if the image loading fails
+                    .error(R.drawable.img_empty_place_holder)
+                    .build()
             )
 
             Image(
                 painter  = painter,
                 contentDescription = dish.title,
-                contentScale = if(painter.state is ImagePainter.State.Success) ContentScale.Crop
-                                else ContentScale.Inside,
+                contentScale = if(loadSuccess.value) ContentScale.Crop else ContentScale.Inside,
                 modifier = Modifier
                     .height(80.dp)
                     .aspectRatio(1f)
@@ -72,7 +86,7 @@ fun CartListItem(
 
             Text(
                 fontSize = 18.sp,
-                color = MaterialTheme.colors.onPrimary,
+                color = MaterialTheme.colorScheme.onPrimary,
                 text = dish.title,
                 style = TextStyle(fontWeight = FontWeight.Bold),
                 modifier = Modifier
@@ -99,7 +113,7 @@ fun CartListItem(
 
             Text(
                 fontSize = 18.sp,
-                color = MaterialTheme.colors.secondary,
+                color = MaterialTheme.colorScheme.secondary,
                 text = "${dish.price} Р",
                 textAlign = TextAlign.End,
                 style = TextStyle(fontWeight = FontWeight.Bold),
@@ -115,7 +129,11 @@ fun CartListItem(
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Divider(color = MaterialTheme.colors.onBackground.copy(alpha = 0.2f))
+        HorizontalDivider(
+            Modifier,
+            DividerDefaults.Thickness,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f)
+        )
     }
 }
 
@@ -137,7 +155,7 @@ fun CartStepper(
                 .height(32.dp)
                 .border(
                     0.dp,
-                    MaterialTheme.colors.onBackground,
+                    MaterialTheme.colorScheme.onBackground,
                     shape = RoundedCornerShape(4.dp)
                 )
                 .clip(RoundedCornerShape(4.dp)),
@@ -151,7 +169,7 @@ fun CartStepper(
                     content = {
                         Icon(
                             modifier = Modifier.size(14.dp),
-                            tint = MaterialTheme.colors.secondary,
+                            tint = MaterialTheme.colorScheme.secondary,
                             painter = painterResource(R.drawable.ic_baseline_remove_24),
                             contentDescription = null
                         )
@@ -161,7 +179,7 @@ fun CartStepper(
                         .fillMaxHeight()
                         .border(
                             0.dp,
-                            MaterialTheme.colors.onBackground
+                            MaterialTheme.colorScheme.onBackground
                         )
                         .clipToBounds()
                 )
@@ -171,7 +189,7 @@ fun CartStepper(
                 text = "$value",
                 fontSize = 18.sp,
                 style = TextStyle(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colors.secondary,
+                color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp)
             )
 
@@ -180,7 +198,7 @@ fun CartStepper(
                 content = {
                     Icon(
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colors.secondary,
+                        tint = MaterialTheme.colorScheme.secondary,
                         painter = painterResource(R.drawable.ic_baseline_add_24),
                         contentDescription = null
                     )
@@ -190,7 +208,7 @@ fun CartStepper(
                     .fillMaxHeight()
                     .border(
                         0.dp,
-                        MaterialTheme.colors.onBackground
+                        MaterialTheme.colorScheme.onBackground
                     )
                     .clipToBounds()
             )
@@ -207,7 +225,7 @@ fun CartStepper(
                 content = {
                     Icon(
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colors.secondary,
+                        tint = MaterialTheme.colorScheme.secondary,
                         painter = painterResource(R.drawable.ic_baseline_delete_24),
                         contentDescription = null
                     )
@@ -216,7 +234,7 @@ fun CartStepper(
                     .width(30.dp)
                     .border(
                         0.dp,
-                        MaterialTheme.colors.onBackground,
+                        MaterialTheme.colorScheme.onBackground,
                         shape = RoundedCornerShape(4.dp)
                     )
 
@@ -226,6 +244,7 @@ fun CartStepper(
 
 }
 
+@OptIn(ExperimentalCoilApi::class)
 @Preview
 @Composable
 fun CartListPreview(){
@@ -235,6 +254,7 @@ fun CartListPreview(){
     }
 }
 
+@OptIn(ExperimentalCoilApi::class)
 @Preview
 @Composable
 fun CartItemPreview(){

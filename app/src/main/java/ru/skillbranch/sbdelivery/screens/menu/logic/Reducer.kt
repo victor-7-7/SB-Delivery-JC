@@ -11,7 +11,7 @@ import ru.skillbranch.sbdelivery.screens.root.logic.ScreenState
 fun Set<MenuFeature.Eff>.toEffs(): Set<Eff> = mapTo(HashSet(), Eff::Menu)
 
 fun MenuFeature.State.reduce(msg: MenuFeature.Msg, root: RootState): Pair<RootState, Set<Eff>> {
-    Log.v(LogAspect.tag, ">>>--------MenuFeature.State.reduce()")
+    Log.v(LogAspect.TAG, ">>>--------MenuFeature.State.reduce()")
     val (menuState, effs) = selfReduce(msg)
     // Блок copy(menuState = menuState) будет выполнен на экземпляре ScreenState.Menu,
     // который имеет свойство menuState типа MenuFeature.State
@@ -20,13 +20,13 @@ fun MenuFeature.State.reduce(msg: MenuFeature.Msg, root: RootState): Pair<RootSt
     val msgV = "$msg".doMoreClean()
     val pairF = "${pair.first}".doMoreClean()
     val pairS = "${pair.second}".doMoreClean()
-    Log.v(LogAspect.tag,  "Params(reduce): [root = $rootV] [msg = $msgV] | Return Value: pairF => $pairF *** pairS => $pairS")
-    Log.v(LogAspect.tag, "<<<--------MenuFeature.State.reduce()")
+    Log.v(LogAspect.TAG,  "Params(reduce): [root = $rootV] [msg = $msgV] | Return Value: pairF => $pairF *** pairS => $pairS")
+    Log.v(LogAspect.TAG, "<<<--------MenuFeature.State.reduce()")
     return pair
 }
 
 fun MenuFeature.State.selfReduce(msg: MenuFeature.Msg): Pair<MenuFeature.State, Set<Eff>> {
-    Log.v(LogAspect.tag, ">>>--------MenuFeature.State.selfReduce()")
+    Log.v(LogAspect.TAG, ">>>--------MenuFeature.State.selfReduce()")
     val pair = when (msg) {
         is MenuFeature.Msg.ClickCategory -> {
             // Video-2 t.c. 01:42:50.
@@ -48,8 +48,8 @@ fun MenuFeature.State.selfReduce(msg: MenuFeature.Msg): Pair<MenuFeature.State, 
         is MenuFeature.Msg.ShowMenu -> copy(categories = msg.categories) to emptySet()
     }
     val pairV = "$pair".replace("ru.skillbranch.sbdelivery.screens.", "")
-    Log.v(LogAspect.tag,  "Params(selfReduce): [msg = $msg]| Return Value: $pairV")
-    Log.v(LogAspect.tag, "<<<--------MenuFeature.State.selfReduce()")
+    Log.v(LogAspect.TAG,  "Params(selfReduce): [msg = $msg]| Return Value: $pairV")
+    Log.v(LogAspect.TAG, "<<<--------MenuFeature.State.selfReduce()")
     return pair
 }
 

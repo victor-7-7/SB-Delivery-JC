@@ -1,23 +1,30 @@
 package ru.skillbranch.sbdelivery.screens.menu.ui
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.material.Card
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
-import coil.annotation.ExperimentalCoilApi
-import coil.compose.rememberImagePainter
+import coil3.annotation.ExperimentalCoilApi
+import coil3.compose.rememberAsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import coil3.request.error
+import coil3.request.placeholder
 import ru.skillbranch.sbdelivery.R
 import ru.skillbranch.sbdelivery.domain.CategoryItem
 import ru.skillbranch.sbdelivery.screens.components.LazyGrid
@@ -38,17 +45,20 @@ fun MenuItem(
         Layout(
             modifier = modifier.padding(bottom = 40.dp),
             content = {
-                val painter = rememberImagePainter(
-                    data = item.icon, //this is svg icon
-                    builder = {
-                        crossfade(true)
-                        placeholder(R.drawable.img_empty_place_holder)
-                    })
+                val painter = rememberAsyncImagePainter(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(item.icon) //this is svg icon
+                        .crossfade(true)
+                        .placeholder(R.drawable.img_empty_place_holder)
+                        // Sets a drawable or resource ID to be displayed if the image loading fails
+                        .error(R.drawable.img_empty_place_holder)
+                        .build()
+                )
 
                 Icon(
                     painter = painter,
                     contentDescription = item.title,
-                    tint = MaterialTheme.colors.secondary,
+                    tint = MaterialTheme.colorScheme.secondary,
                     modifier = modifier.padding(start = 24.dp, top = 16.dp, end = 24.dp)
                     )
 
@@ -57,7 +67,7 @@ fun MenuItem(
                     textAlign = TextAlign.Center,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.W700,
-                    color = MaterialTheme.colors.secondary,
+                    color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)
                 )
             }
@@ -74,72 +84,6 @@ fun MenuItem(
                 }
             }
         }
-
-        /*Column(
-             verticalArrangement = Arrangement.SpaceAround,
-             horizontalAlignment = Alignment.CenterHorizontally,
-             modifier = modifier.padding(bottom = 16.dp)
-         ) {
-             val painter = rememberImagePainter(
-                 data = item.icon, //this is svg icon
-                 builder = {
-                     crossfade(true)
-                     placeholder(R.drawable.img_empty_place_holder)
-                 })
-
-             Icon(
-                 painter = painter,
-                 contentDescription = item.title,
-                 tint = MaterialTheme.colors.secondary,
-             )
-
-             Text(
-                 text = item.title,
-                 textAlign = TextAlign.Center,
-                 fontSize = 14.sp,
-                 fontWeight = FontWeight.W700,
-                 color = MaterialTheme.colors.secondary,
-                 modifier = Modifier.fillMaxWidth()
-             )
-         }*/
-
-        /*ConstraintLayout {
-            val (icon, text) = createRefs()
-            val painter = rememberImagePainter(
-                data = item.icon, //this is svg icon
-                builder = {
-                    crossfade(true)
-                    placeholder(R.drawable.img_empty_place_holder)
-                })
-
-            Icon(
-                painter = painter,
-                contentDescription = item.title,
-                tint = MaterialTheme.colors.secondary,
-                modifier = Modifier.aspectRatio(1f)
-                    .constrainAs(icon) {
-                    top.linkTo(parent.top)
-                    start.linkTo(parent.start)
-                    end.linkTo(parent.end)
-                    bottom.linkTo(text.top, margin = 8.dp)
-                    width = Dimension.preferredWrapContent
-                }
-            )
-
-            Text(
-                text = item.title,
-                textAlign = TextAlign.Center,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.W700,
-                color = MaterialTheme.colors.secondary,
-                modifier = Modifier.fillMaxWidth()
-                    .constrainAs(text) {
-                        start.linkTo(parent.start)
-                        end.linkTo(parent.end)
-                        bottom.linkTo(parent.bottom)
-                    }
-            )
-        }*/
     }
 
 }

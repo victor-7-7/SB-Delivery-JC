@@ -3,13 +3,25 @@ package ru.skillbranch.sbdelivery.screens.components.items
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -19,10 +31,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
-import coil.annotation.ExperimentalCoilApi
-import coil.compose.ImagePainter
-import coil.compose.rememberImagePainter
-import coil.size.Scale
+import coil3.annotation.ExperimentalCoilApi
+import coil3.compose.rememberAsyncImagePainter
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import coil3.request.error
+import coil3.request.placeholder
+import coil3.size.Scale
 import ru.skillbranch.sbdelivery.R
 import ru.skillbranch.sbdelivery.domain.DishItem
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
@@ -44,22 +59,22 @@ fun ProductItem(
         ConstraintLayout {
 
             val (fab, title, poster, price, sale, favorite) = createRefs()
+            val loadSuccess = remember { mutableStateOf(false) }
 
-            // https://google.github.io/accompanist/coil/
-            val painter = rememberImagePainter(
-                data = dish.image,
-                builder = {
-                    crossfade(true)
-                    scale(Scale.FILL)
-                    placeholder(R.drawable.img_empty_place_holder)
-                    error(R.drawable.img_empty_place_holder)
-                }
+            val painter = rememberAsyncImagePainter(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(dish.image)
+                    .crossfade(true)
+                    .scale(Scale.FILL)
+                    .placeholder(R.drawable.img_empty_place_holder)
+                    .error(R.drawable.img_empty_place_holder)
+                    .build()
             )
 
             Image(
                 painter = painter,
                 contentDescription = dish.title,
-                contentScale = if (painter.state is ImagePainter.State.Success) ContentScale.Crop else ContentScale.Inside,
+                contentScale = if (loadSuccess.value) ContentScale.Crop else ContentScale.Inside,
                 modifier = Modifier
                     .constrainAs(poster) {
                         width = Dimension.fillToConstraints
@@ -79,7 +94,7 @@ fun ProductItem(
                     modifier = Modifier
                         .width(56.dp)
                         .background(
-                            color = MaterialTheme.colors.secondaryVariant,
+                            color = MaterialTheme.colorScheme.tertiary,
                             shape = RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp)
                         )
                         .constrainAs(sale) {
@@ -97,7 +112,7 @@ fun ProductItem(
                 }
             ) {
                 Icon(
-                    tint = if (dish.isFavorite) MaterialTheme.colors.secondaryVariant else MaterialTheme.colors.onPrimary,
+                    tint = if (dish.isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onPrimary,
                     painter = painterResource(id = R.drawable.ic_favorite),
                     contentDescription = "Toggle favorite"
                 )
@@ -106,7 +121,7 @@ fun ProductItem(
             Text(
                 text = "${dish.price} руб.",
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colors.secondary,
+                color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.constrainAs(price) {
                     width = Dimension.fillToConstraints
                     top.linkTo(poster.bottom, margin = 16.dp)
@@ -119,7 +134,7 @@ fun ProductItem(
                 text = dish.title,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.subtitle2,
+                style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier
                     .defaultMinSize(minHeight = 36.dp)
                     .constrainAs(title) {
@@ -142,7 +157,7 @@ fun ProductItem(
                 Icon(
                     painter = painterResource(id = R.drawable.ic_add_product),
                     contentDescription = "Add to cart",
-                    tint = MaterialTheme.colors.onSecondary
+                    tint = MaterialTheme.colorScheme.onSecondary
                 )
             }
         }

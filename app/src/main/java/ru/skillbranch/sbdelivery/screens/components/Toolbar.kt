@@ -4,12 +4,30 @@ import android.util.Log
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.*
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -34,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import ru.skillbranch.sbdelivery.R
@@ -42,6 +59,7 @@ import ru.skillbranch.sbdelivery.screens.dishes.logic.DishesMsg
 import ru.skillbranch.sbdelivery.screens.dishes.logic.DishesState
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DefaultToolbar(
     title: String,
@@ -67,7 +85,7 @@ fun DefaultToolbar(
                     onClick = onDrawer,
                     content = {
                         Icon(
-                            tint = MaterialTheme.colors.secondary,
+                            tint = MaterialTheme.colorScheme.secondary,
                             painter = painterResource(R.drawable.ic_baseline_menu_24),
                             contentDescription = "home"
                         )
@@ -77,7 +95,7 @@ fun DefaultToolbar(
                     onClick = { dispatcher.onBackPressed() },
                     content = {
                         Icon(
-                            tint = MaterialTheme.colors.secondary,
+                            tint = MaterialTheme.colorScheme.secondary,
                             painter = painterResource(R.drawable.ic_baseline_arrow_back_24),
                             contentDescription = "back"
                         )
@@ -97,14 +115,14 @@ fun CartButton(cartCount: Int, onCart: () -> Unit) {
         onClick = onCart,
         content = {
             Icon(
-                tint = MaterialTheme.colors.secondary,
+                tint = MaterialTheme.colorScheme.secondary,
                 painter = painterResource(R.drawable.ic_baseline_shopping_cart_24),
                 contentDescription = "Cart"
             )
             if (cartCount > 0) {
                 Text(
                     text = "$cartCount",
-                    color = MaterialTheme.colors.primary,
+                    color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
                     fontSize = 8.sp,
                     modifier = Modifier
@@ -167,6 +185,7 @@ fun DishesToolbar(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @ExperimentalComposeUiApi
 @Composable
 fun SearchToolbar(
@@ -192,7 +211,7 @@ fun SearchToolbar(
                         onClick = onDrawer,
                         content = {
                             Icon(
-                                tint = MaterialTheme.colors.secondary,
+                                tint = MaterialTheme.colorScheme.secondary,
                                 painter = painterResource(R.drawable.ic_baseline_menu_24),
                                 contentDescription = "menu"
                             )
@@ -202,7 +221,7 @@ fun SearchToolbar(
                         onClick = { dispatcher.onBackPressed() },
                         content = {
                             Icon(
-                                tint = MaterialTheme.colors.secondary,
+                                tint = MaterialTheme.colorScheme.secondary,
                                 painter = painterResource(R.drawable.ic_baseline_arrow_back_24),
                                 contentDescription = "back"
                             )
@@ -213,7 +232,7 @@ fun SearchToolbar(
             title = {
                 if (!isSearch) Text(
                     text = title,
-                    color = MaterialTheme.colors.onPrimary
+                    color = MaterialTheme.colorScheme.onPrimary
                 ) else CustomSearchField(
                     input = input,
                     placeholder = "Поиск",
@@ -226,7 +245,7 @@ fun SearchToolbar(
                     onClick = { onSearchToggle?.invoke() },
                     content = {
                         Icon(
-                            tint = if (!isSearch) MaterialTheme.colors.secondary else MaterialTheme.colors.onPrimary,
+                            tint = if (!isSearch) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onPrimary,
                             painter = painterResource(if (!isSearch) R.drawable.ic_search_dishes else R.drawable.ic_baseline_close_24),
                             contentDescription = null
                         )
@@ -256,18 +275,18 @@ fun SearchToolbar(
                                     .padding(16.dp, vertical = 4.dp)) {
                                 Text(
                                     text = it.key,
-                                    color = MaterialTheme.colors.onSurface,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.weight(1f)
                                 )
                                 Text(
                                     text = "${it.value}",
-                                    color = MaterialTheme.colors.onSurface,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
                                     fontSize = 12.sp,
                                     modifier = Modifier
                                         .defaultMinSize(minWidth = 16.dp)
                                         .background(
-                                            MaterialTheme.colors.secondary,
+                                            MaterialTheme.colorScheme.secondary,
                                             RoundedCornerShape(50),
                                         )
                                         .padding(horizontal = 4.dp)
@@ -286,7 +305,7 @@ fun SearchToolbar(
 @Composable
 private fun CustomSearchField(
     input: String,
-    placeholder: String = "Поиск",
+    placeholder: String = "search",
     onInput: ((query: String) -> Unit)? = null,
     onSubmit: ((query: String) -> Unit)? = null
 ) {
@@ -303,13 +322,13 @@ private fun CustomSearchField(
                     Icon(
                         painter = painterResource(R.drawable.ic_search_dishes),
                         contentDescription = "Search Icon",
-                        tint = MaterialTheme.colors.onPrimary,
+                        tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.padding(end = 8.dp)
                     )
 
                     Text(
                         text = placeholder,
-                        color = MaterialTheme.colors.onPrimary,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 16.sp
                     )
                 }
@@ -329,9 +348,9 @@ private fun CustomSearchField(
                 singleLine = true,
                 textStyle = TextStyle.Default.copy(
                     fontSize = 16.sp,
-                    color = MaterialTheme.colors.onPrimary
+                    color = MaterialTheme.colorScheme.onPrimary
                 ),
-                cursorBrush = SolidColor(MaterialTheme.colors.secondary),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Search,

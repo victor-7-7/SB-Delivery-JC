@@ -1,8 +1,9 @@
 package ru.skillbranch.sbdelivery.screens.cart.data
 
-import java.io.Serializable
+import kotlinx.serialization.Serializable
 
-sealed class ConfirmDialogState : Serializable {
+@Serializable
+sealed class ConfirmDialogState {
     data class Show(val id: String, val title:String) : ConfirmDialogState()
     object Hide : ConfirmDialogState()
 }

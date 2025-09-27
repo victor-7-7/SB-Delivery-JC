@@ -36,15 +36,15 @@ class RootFeature(private val initState: RootState? = null) {
     private fun initialState(): RootState = initState ?:
     RootState(
         screens = mapOf(
-            HomeFeature.route to ScreenState.Home(),
-            DishesFeature.route to ScreenState.Dishes(),
-            FavoriteFeature.route to ScreenState.Favorites(),
-            DishFeature.route to ScreenState.Dish(),
-            CartFeature.route to ScreenState.Cart(),
-            MenuFeature.route to ScreenState.Menu(),
-            StuffFeature.route to ScreenState.Stuff()
+            HomeFeature.ROUTE to ScreenState.Home(),
+            DishesFeature.ROUTE to ScreenState.Dishes(),
+            FavoriteFeature.ROUTE to ScreenState.Favorites(),
+            DishFeature.ROUTE to ScreenState.Dish(),
+            CartFeature.ROUTE to ScreenState.Cart(),
+            MenuFeature.ROUTE to ScreenState.Menu(),
+            StuffFeature.ROUTE to ScreenState.Stuff()
         ),
-        currentRoute = HomeFeature.route
+        currentRoute = HomeFeature.ROUTE
     )
 
     private fun initialEffects(): Set<Eff> =
@@ -234,7 +234,7 @@ sealed class ScreenState(
 
     data class Dish(
         val dishState: DishFeature.State = DishFeature.State()
-    ) : ScreenState(DishFeature.route, dishState.title) {
+    ) : ScreenState(DishFeature.ROUTE, dishState.title) {
         override fun initialEffects(): Set<Eff> = DishFeature
             .initialEffects(dishState.id)
             .mapTo(HashSet(), Eff::Dish)
@@ -242,7 +242,7 @@ sealed class ScreenState(
 
     data class Dishes(
         val dishesState: DishesState = DishesState()
-    ) : ScreenState(DishesFeature.route, dishesState.title) {
+    ) : ScreenState(DishesFeature.ROUTE, dishesState.title) {
         override fun initialEffects(): Set<Eff> = DishesFeature
             .initialEffects(dishesState.category)
             .mapTo(HashSet(), Eff::Dishes)
@@ -250,7 +250,7 @@ sealed class ScreenState(
 
     data class Cart(
         val cartState: CartFeature.State = CartFeature.State()
-    ) : ScreenState(CartFeature.route, "Корзина") {
+    ) : ScreenState(CartFeature.ROUTE, "Корзина") {
         override fun initialEffects(): Set<Eff> = CartFeature
             .initialEffects()
             .mapTo(HashSet(), Eff::Cart)
@@ -258,7 +258,7 @@ sealed class ScreenState(
 
     data class Home(
         val homeState: HomeFeature.State = HomeFeature.State()
-    ) : ScreenState(HomeFeature.route, "Главная") {
+    ) : ScreenState(HomeFeature.ROUTE, "Главная") {
         override fun initialEffects(): Set<Eff> = HomeFeature
             .initialEffects()
             .mapTo(HashSet(), Eff::Home)
@@ -266,7 +266,7 @@ sealed class ScreenState(
 
     data class Menu(
         val menuState: MenuFeature.State = MenuFeature.State()
-    ) : ScreenState(MenuFeature.route, "Меню") {
+    ) : ScreenState(MenuFeature.ROUTE, "Меню") {
         override fun initialEffects(): Set<Eff> = MenuFeature
             .initialEffects()
             .mapTo(HashSet(), Eff::Menu)
@@ -274,7 +274,7 @@ sealed class ScreenState(
 
     data class Favorites(
         val dishesState: DishesState = DishesState()
-    ) : ScreenState(FavoriteFeature.route, "Избраное") {
+    ) : ScreenState(FavoriteFeature.ROUTE, "Избраное") {
         override fun initialEffects(): Set<Eff> = FavoriteFeature
             .initialEffects()
             .mapTo(HashSet(), Eff::Favorite)
@@ -282,7 +282,7 @@ sealed class ScreenState(
 
     data class Stuff(
         val stuffState: StuffFeature.State = StuffFeature.State()
-    ) : ScreenState(StuffFeature.route, "Compose CodeLabs") {
+    ) : ScreenState(StuffFeature.ROUTE, "Compose CodeLabs") {
         override fun initialEffects(): Set<Eff> = StuffFeature
             .initialEffects()
             .mapTo(HashSet(), Eff::Stuff)

@@ -3,7 +3,7 @@ package ru.skillbranch.sbdelivery.screens.stuff
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
@@ -21,7 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
-import coil.annotation.ExperimentalCoilApi
+import coil3.annotation.ExperimentalCoilApi
 import ru.skillbranch.sbdelivery.R
 import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
@@ -84,7 +84,7 @@ fun StuffScreen(state: StuffFeature.State, accept: (Msg) -> Unit) {
                             Text(
                                 text = "Здесь будет пример N",
                                 fontSize = 18.sp,
-                                color = MaterialTheme.colors.onPrimary,
+                                color = MaterialTheme.colorScheme.onPrimary,
                             )
                         }
                     }
@@ -98,7 +98,7 @@ fun StuffScreen(state: StuffFeature.State, accept: (Msg) -> Unit) {
                         Text(
                             text = "Пока ничего нет. Выберите пример",
                             fontSize = 18.sp,
-                            color = MaterialTheme.colors.onPrimary,
+                            color = MaterialTheme.colorScheme.onPrimary,
                         )
                     }
                 }
@@ -108,7 +108,7 @@ fun StuffScreen(state: StuffFeature.State, accept: (Msg) -> Unit) {
                         contentAlignment = Alignment.Center,
                         modifier = Modifier.fillMaxSize()
                     ) {
-                        CircularProgressIndicator(color = MaterialTheme.colors.secondary)
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
                     }
                 }
             }
@@ -161,14 +161,15 @@ fun SimpleExposedDropDownMenu(accept: (Msg) -> Unit) {
             modifier = Modifier
                 .width(with(LocalDensity.current){textFieldSize.width.toDp()})
         ) {
-            menuItems.forEach { text ->
-                DropdownMenuItem(onClick = {
-                    selectedItem = text
-                    isExpanded = false
-                    accept(Msg.Stuff(stuffMsg = StuffFeature.Msg.ShowExample(text)))
-                }) {
-                    Text(text = text)
-                }
+            menuItems.forEach { it ->
+                DropdownMenuItem(
+                    text = { Text(it) },
+                    onClick = {
+                        selectedItem = it
+                        isExpanded = false
+                        accept(Msg.Stuff(stuffMsg = StuffFeature.Msg.ShowExample(it)))
+                    }
+                )
             }
         }
     }

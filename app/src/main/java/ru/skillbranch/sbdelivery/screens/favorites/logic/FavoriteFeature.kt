@@ -4,7 +4,7 @@ import ru.skillbranch.sbdelivery.screens.dishes.logic.DishesState
 
 @LogClassMethods
 object FavoriteFeature {
-    const val route: String = "favorites"
+    const val ROUTE: String = "favorites"
 
     fun initialState(): DishesState = DishesState()
     fun initialEffects(): Set<Eff> = setOf(Eff.FindDishes)

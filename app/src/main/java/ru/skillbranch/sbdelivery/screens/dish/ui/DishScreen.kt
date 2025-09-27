@@ -5,7 +5,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,7 +26,7 @@ import ru.skillbranch.sbdelivery.screens.dish.data.DishUiState
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import coil.annotation.ExperimentalCoilApi
+import coil3.annotation.ExperimentalCoilApi
 import ru.skillbranch.sbdelivery.aop.LogAspect
 import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 
@@ -35,7 +35,7 @@ import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 @ExperimentalComposeUiApi
 @Composable
 fun DishScreen(state: DishFeature.State, accept: (Msg) -> Unit) {
-    Log.w(LogAspect.tag, ">>>--------DishScreen() Params: [state = $state]")
+    Log.w(LogAspect.TAG, ">>>--------DishScreen() Params: [state = $state]")
     when (state.content) {
         is DishUiState.Value -> {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
@@ -50,13 +50,13 @@ fun DishScreen(state: DishFeature.State, accept: (Msg) -> Unit) {
             contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxSize()
         ) {
-            CircularProgressIndicator(color = MaterialTheme.colors.secondary)
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
         }
 
     }
 
     if (state.isReviewDialog) ReviewDialog(state.id) { accept(Msg.Dish(it)) }
-    Log.w(LogAspect.tag, "<<<--------DishScreen()")
+    Log.w(LogAspect.TAG, "<<<--------DishScreen()")
 }
 
 @Composable
@@ -80,7 +80,7 @@ fun ReviewDialog(dishId: String, accept: (DishFeature.Msg) -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "Оставить отзыв",
-                        color = MaterialTheme.colors.primary,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 18.sp,
                         style = TextStyle(fontWeight = FontWeight.Bold),
                         modifier = Modifier.weight(1f)
@@ -91,7 +91,7 @@ fun ReviewDialog(dishId: String, accept: (DishFeature.Msg) -> Unit) {
                         modifier = Modifier.size(18.dp)
                     ) {
                         Icon(
-                            tint = MaterialTheme.colors.onBackground,
+                            tint = MaterialTheme.colorScheme.onBackground,
                             painter = painterResource(R.drawable.ic_baseline_close_24),
                             contentDescription = null
                         )
@@ -107,15 +107,15 @@ fun ReviewDialog(dishId: String, accept: (DishFeature.Msg) -> Unit) {
                 OutlinedTextField(
                     value = review,
                     onValueChange = { review = it },
-                    colors = TextFieldDefaults.outlinedTextFieldColors(
-                        textColor = MaterialTheme.colors.primary,
-                        focusedBorderColor = MaterialTheme.colors.secondary,
-                        unfocusedBorderColor = MaterialTheme.colors.onBackground
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedTextColor = MaterialTheme.colorScheme.primary,
+                        focusedBorderColor = MaterialTheme.colorScheme.secondary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.onBackground
                     ),
                     placeholder = {
                         Text(
                             "Напишите отзыв",
-                            color = MaterialTheme.colors.onBackground
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                     },
                     modifier = Modifier.fillMaxWidth()
@@ -126,8 +126,8 @@ fun ReviewDialog(dishId: String, accept: (DishFeature.Msg) -> Unit) {
                 TextButton(
                     onClick = { accept(DishFeature.Msg.SendReview(dishId, rating, review)) },
                     colors = ButtonDefaults.buttonColors(
-                        backgroundColor = MaterialTheme.colors.secondary,
-                        contentColor = MaterialTheme.colors.onSecondary
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -149,7 +149,7 @@ fun RatingBar(value: Int = 0, maxValue: Int = 5, onChoose: (Int) -> Unit, modifi
         for (item in 0..maxValue.dec()) {
             IconButton(onClick = { onChoose(item.inc()) }) {
                 Icon(
-                    tint = MaterialTheme.colors.secondary,
+                    tint = MaterialTheme.colorScheme.secondary,
                     painter = painterResource(
                         if (item.inc() <= value) R.drawable.ic_baseline_star_24
                         else R.drawable.ic_baseline_star_border_24

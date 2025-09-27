@@ -6,10 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,15 +26,17 @@ import ru.skillbranch.sbdelivery.screens.stuff.StuffFeature
 
 data class MenuItem(@DrawableRes val icon: Int, val title: String, val route: String)
 
+//@DrawableRes This annotation is currently applied to the value parameter only, but in the future it will also be applied to 'field'
+
 val menuItems = listOf(
-    MenuItem(R.drawable.ic_home, "Главная", HomeFeature.route),
-    MenuItem(R.drawable.ic_menu, "Меню", MenuFeature.route),
-    MenuItem(R.drawable.ic_favorite, "Избраное", FavoriteFeature.route),
-    MenuItem(R.drawable.ic_baseline_shopping_cart_24, "Корзина", CartFeature.route),
+    MenuItem(R.drawable.ic_home, "Главная", HomeFeature.ROUTE),
+    MenuItem(R.drawable.ic_menu, "Меню", MenuFeature.ROUTE),
+    MenuItem(R.drawable.ic_favorite, "Избраное", FavoriteFeature.ROUTE),
+    MenuItem(R.drawable.ic_baseline_shopping_cart_24, "Корзина", CartFeature.ROUTE),
     MenuItem(R.drawable.ic_user, "Профиль", "profile"),
     MenuItem(R.drawable.ic_orders, "Заказы", "order"),
     MenuItem(R.drawable.ic_notification, "Уведомления", "notifications"),
-    MenuItem(R.drawable.ic_baseline_ac_unit_24, "Stuff", StuffFeature.route)
+    MenuItem(R.drawable.ic_baseline_ac_unit_24, "Stuff", StuffFeature.ROUTE)
 )
 
 @Composable
@@ -52,16 +51,16 @@ fun NavigationDrawer(
     onLogout: () -> Unit,
     onSelect: (route: String) -> Unit
 ) {
-    Log.w(LogAspect.tag, ">>>--------NavigationDrawer() Params: [currentRoute = $currentRoute]")
+    Log.w(LogAspect.TAG, ">>>--------NavigationDrawer() Params: [currentRoute = $currentRoute]")
 
-    Column(modifier = modifier.background(color = MaterialTheme.colors.surface)) {
+    Column(modifier = modifier.background(color = MaterialTheme.colorScheme.surface)) {
         user?.let {
             Box(
                 contentAlignment = Alignment.BottomEnd,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1.7f)
-                    .background(color = MaterialTheme.colors.background)
+                    .background(color = MaterialTheme.colorScheme.background)
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.bg_drawer),
@@ -75,8 +74,8 @@ fun NavigationDrawer(
                         .padding(20.dp)
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
-                    Text(text = it.name, style = MaterialTheme.typography.subtitle1)
-                    Text(text = it.email, style = MaterialTheme.typography.body1)
+                    Text(text = it.name, style = MaterialTheme.typography.titleMedium)
+                    Text(text = it.email, style = MaterialTheme.typography.bodyLarge)
                 }
 
                 IconButton(onClick = { /*TODO*/ onLogout() },
@@ -84,7 +83,7 @@ fun NavigationDrawer(
                     modifier= Modifier.offset(x = (-12).dp, y = (-12).dp)
                 ) {
                     Icon(
-                        tint = MaterialTheme.colors.onBackground,
+                        tint = MaterialTheme.colorScheme.onBackground,
                         painter = painterResource(id = R.drawable.ic_baseline_exit_to_app_24),
                         contentDescription = "Logout"
                     )
@@ -102,12 +101,12 @@ fun NavigationDrawer(
                     .fillMaxWidth()
                     .clickable { onSelect(menuItem.route) }
                     // Video-2 t.c. 00:29:00
-                    .then(if (isSelected) Modifier.background(MaterialTheme.colors.secondary) else Modifier)
+                    .then(if (isSelected) Modifier.background(MaterialTheme.colorScheme.secondary) else Modifier)
             ) {
                 Spacer(modifier = Modifier.width(20.dp))
 
                 Icon(
-                    tint = if (isSelected) MaterialTheme.colors.onSecondary else MaterialTheme.colors.secondary,
+                    tint = if (isSelected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.secondary,
                     painter = painterResource(id = menuItem.icon),
                     contentDescription = menuItem.title,
                     modifier = Modifier.size(24.dp)
@@ -117,16 +116,16 @@ fun NavigationDrawer(
 
                 Text(
                     text = menuItem.title,
-                    style = MaterialTheme.typography.subtitle2
+                    style = MaterialTheme.typography.titleSmall
                 )
 
-                if (menuItem.route == CartFeature.route && cartCount > 0) {
+                if (menuItem.route == CartFeature.ROUTE && cartCount > 0) {
                     Spacer(modifier = Modifier.weight(1f))
 
                     Text(
                         text = "+$cartCount",
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colors.secondary,
+                        color = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.padding(end = 16.dp)
                     )
                 }
@@ -137,7 +136,7 @@ fun NavigationDrawer(
                     Text(
                         text = "+$notificationCount",
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colors.secondary,
+                        color = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.padding(end = 16.dp)
                     )
                 }
@@ -156,7 +155,7 @@ fun NavigationDrawer(
             Spacer(modifier = Modifier.width(20.dp))
 
             Icon(
-                tint = MaterialTheme.colors.secondary,
+                tint = MaterialTheme.colorScheme.secondary,
                 painter = painterResource(id = R.drawable.ic_about),
                 contentDescription = "О приложении",
                 modifier = Modifier.size(24.dp)
@@ -166,11 +165,11 @@ fun NavigationDrawer(
 
             Text(
                 text = "О приложении",
-                style = MaterialTheme.typography.subtitle2
+                style = MaterialTheme.typography.titleSmall
             )
         }
     }
-    Log.w(LogAspect.tag, "<<<--------NavigationDrawer()")
+    Log.w(LogAspect.TAG, "<<<--------NavigationDrawer()")
 }
 
 @Preview

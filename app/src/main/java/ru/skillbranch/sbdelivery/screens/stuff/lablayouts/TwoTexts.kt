@@ -7,10 +7,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material.Divider
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.DividerDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +32,7 @@ fun TwoTexts(modifier: Modifier = Modifier, text1: String, text2: String) {
     // -----------------------------------
         Text(
             fontSize = 24.sp,
-            color = MaterialTheme.colors.onPrimary,
+            color = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 4.dp)
@@ -39,11 +40,15 @@ fun TwoTexts(modifier: Modifier = Modifier, text1: String, text2: String) {
             text = text1
         )
 
-        Divider(color = Color.Black, modifier = Modifier.fillMaxHeight().width(2.dp))
+        HorizontalDivider(
+            modifier = Modifier.fillMaxHeight().width(2.dp),
+            thickness = DividerDefaults.Thickness,
+            color = Color.Black
+        )
 
         Text(
             fontSize = 24.sp,
-            color = MaterialTheme.colors.onPrimary,
+            color = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
                 .weight(1f)
                 .padding(end = 4.dp)

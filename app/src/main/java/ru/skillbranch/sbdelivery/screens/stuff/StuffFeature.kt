@@ -6,7 +6,7 @@ object StuffFeature {
     fun initialState(): State = State()
     fun initialEffects(): Set<Eff> = setOf()
 
-    const val route: String = "stuff"
+    const val ROUTE: String = "stuff"
 
     data class State(
         val uiState: StuffUiState = StuffUiState.Empty

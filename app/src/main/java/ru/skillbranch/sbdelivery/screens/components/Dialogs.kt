@@ -1,24 +1,24 @@
 package ru.skillbranch.sbdelivery.screens.components
 
-import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.*
-import androidx.compose.material.TabRowDefaults.Divider
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import ru.skillbranch.sbdelivery.R
-import ru.skillbranch.sbdelivery.screens.dish.logic.DishFeature
-
-// https://stackoverflow.com/questions/68852110/show-custom-alert-dialog-in-jetpack-compose
 
 @Composable
 fun AboutDialog(onDismiss: () -> Unit) {
@@ -31,7 +31,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "О приложении SBDelivery",
-                    color = MaterialTheme.colors.secondary
+                    color = MaterialTheme.colorScheme.secondary
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 IconButton(
@@ -39,7 +39,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
                     modifier = Modifier.size(18.dp)
                 ) {
                     Icon(
-                        tint = MaterialTheme.colors.onBackground,
+                        tint = MaterialTheme.colorScheme.onBackground,
                         painter = painterResource(R.drawable.ic_baseline_close_24),
                         contentDescription = "Close"
                     )
@@ -52,11 +52,11 @@ fun AboutDialog(onDismiss: () -> Unit) {
                         "курса \"Middle Android Developer на Kotlin\" на образовательном портале " +
                         "Skill-Branch (https://skill-branch.ru). В приложении используется " +
                         "технология Google Jetpack Compose",
-                color = MaterialTheme.colors.onSurface
+                color = MaterialTheme.colorScheme.onSurface
             )
         },
-        buttons = {
-            Divider(color = MaterialTheme.colors.onSurface, thickness = 1.dp)
+        confirmButton = {
+            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.onSurface)
             Row(
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier.padding(all = 8.dp)
@@ -65,7 +65,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { onDismiss() },
                 ) {
-                    Text("Ok", color = MaterialTheme.colors.secondary)
+                    Text("Ok", color = MaterialTheme.colorScheme.secondary)
                 }
             }
         }

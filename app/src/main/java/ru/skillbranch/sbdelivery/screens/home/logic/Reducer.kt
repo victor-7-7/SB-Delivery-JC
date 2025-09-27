@@ -12,7 +12,7 @@ import ru.skillbranch.sbdelivery.screens.root.logic.ScreenState
 fun Set<HomeFeature.Eff>.toEffs(): Set<Eff> = mapTo(HashSet(), Eff::Home)
 
 fun HomeFeature.State.reduce(msg: HomeFeature.Msg, root: RootState): Pair<RootState, Set<Eff>> {
-    Log.v(LogAspect.tag, ">>>--------HomeFeature.State.reduce()")
+    Log.v(LogAspect.TAG, ">>>--------HomeFeature.State.reduce()")
     val (homeState, effs) = selfReduce(msg)
     // Блок copy(homeState = homeState) будет выполнен на экземпляре ScreenState.Home,
     // который имеет свойство homeState типа HomeFeature.State
@@ -21,13 +21,13 @@ fun HomeFeature.State.reduce(msg: HomeFeature.Msg, root: RootState): Pair<RootSt
     val msgV = "$msg".doMoreClean()
     val pairF = "${pair.first}".doMoreClean()
     val pairS = "${pair.second}".doMoreClean()
-    Log.v(LogAspect.tag,  "Params(reduce): [root = $rootV] [msg = $msgV] | Return Value: pairF => $pairF *** pairS => $pairS")
-    Log.v(LogAspect.tag, "<<<--------HomeFeature.State.reduce()")
+    Log.v(LogAspect.TAG,  "Params(reduce): [root = $rootV] [msg = $msgV] | Return Value: pairF => $pairF *** pairS => $pairS")
+    Log.v(LogAspect.TAG, "<<<--------HomeFeature.State.reduce()")
     return pair
 }
 
 fun HomeFeature.State.selfReduce(msg: HomeFeature.Msg): Pair<HomeFeature.State, Set<Eff>> {
-    Log.v(LogAspect.tag, ">>>--------HomeFeature.State.selfReduce()")
+    Log.v(LogAspect.TAG, ">>>--------HomeFeature.State.selfReduce()")
     val pair = when (msg) {
         is HomeFeature.Msg.ShowRecommended -> copy(
             recommended = if (msg.dishes.isEmpty()) DishesUiState.Empty
@@ -45,8 +45,8 @@ fun HomeFeature.State.selfReduce(msg: HomeFeature.Msg): Pair<HomeFeature.State, 
         ) to emptySet()
     }
     val pairV = "$pair".replace("ru.skillbranch.sbdelivery.screens.", "")
-    Log.v(LogAspect.tag,  "Params(selfReduce): [msg = $msg]| Return Value: $pairV")
-    Log.v(LogAspect.tag, "<<<--------HomeFeature.State.selfReduce()")
+    Log.v(LogAspect.TAG,  "Params(selfReduce): [msg = $msg]| Return Value: $pairV")
+    Log.v(LogAspect.TAG, "<<<--------HomeFeature.State.selfReduce()")
     return pair
 }
 

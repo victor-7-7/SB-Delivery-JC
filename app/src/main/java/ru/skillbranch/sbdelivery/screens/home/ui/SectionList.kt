@@ -6,9 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.Card
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil.annotation.ExperimentalCoilApi
+import coil3.annotation.ExperimentalCoilApi
 import ru.skillbranch.sbdelivery.domain.DishItem
 import ru.skillbranch.sbdelivery.screens.components.Grid
 import ru.skillbranch.sbdelivery.screens.components.items.ProductItem
@@ -49,11 +49,11 @@ fun SectionList(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = 16.dp, end = 8.dp)
         ) {
-            Text(text = title, style = MaterialTheme.typography.h6)
+            Text(text = title, style = MaterialTheme.typography.titleLarge)
             Spacer(modifier = Modifier.weight(1f))
             Text(text = if (!expanded) "См. все" else "Свернуть",
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colors.secondary,
+                color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier
                     .clickable {
                         expanded = !expanded
@@ -189,18 +189,23 @@ fun ShimmerSection(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = 16.dp, end = 8.dp)
         ) {
-            Text(text = title, style = MaterialTheme.typography.h6)
+            Text(text = title, style = MaterialTheme.typography.titleLarge)
             Spacer(modifier = Modifier.weight(1f))
             Text(text =  "См. все" ,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colors.secondary,
+                color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier
                     .padding(all = 8.dp)
             )
         }
+
         Spacer(modifier = Modifier.height(16.dp))
         // Video-2 t.c. 02:05:40.
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            // The 'this' inside this lambda refers to the BoxWithConstraintsScope
+            val boxConstraints = this // Assign the scope to a variable for clarity
+            //todo: либо использовать constraints, либо убрать вложенность в BoxWithConstraints
+
             // Пересчитываем ширину секции (параметр itemWidth) из Dp в пиксели
             // исходя из текущей плотности экрана девайса
             val cardWidthPx = with(LocalDensity.current){ itemWidth.toPx() }
@@ -237,9 +242,9 @@ fun ShimmerSection(
             )
 
             val colors = listOf(
-                MaterialTheme.colors.onBackground.copy(alpha = 0.4f),
-                MaterialTheme.colors.onBackground.copy(alpha = 0.2f),
-                MaterialTheme.colors.onBackground.copy(alpha = 0.4f)
+                MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f),
+                MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f),
+                MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
             )
 
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)){
@@ -276,14 +281,15 @@ fun ShimmerSectionPreview() {
 fun ShimmerPreview() {
     AppTheme {
         val colors = listOf(
-            MaterialTheme.colors.onBackground.copy(alpha = .4f),
-            MaterialTheme.colors.onBackground.copy(alpha = .2f),
-            MaterialTheme.colors.onBackground.copy(alpha = .4f),
+            MaterialTheme.colorScheme.onBackground.copy(alpha = .4f),
+            MaterialTheme.colorScheme.onBackground.copy(alpha = .2f),
+            MaterialTheme.colorScheme.onBackground.copy(alpha = .4f),
         )
         ShimmerProductItem(colors, 100f, 600f, 160.dp, 100f)
     }
 }
 
+@OptIn(ExperimentalCoilApi::class)
 @Preview
 @Composable
 fun SectionPreview() {

@@ -4,14 +4,14 @@ import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import coil.annotation.ExperimentalCoilApi
+import coil3.annotation.ExperimentalCoilApi
 import ru.skillbranch.sbdelivery.R
 import ru.skillbranch.sbdelivery.aop.LogAspect
 import ru.skillbranch.sbdelivery.aop.doMoreClean
@@ -26,7 +26,7 @@ import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 @ExperimentalComposeUiApi
 @Composable
 fun DishesScreen(state: DishesState, accept: (Msg) -> Unit) {
-    Log.w(LogAspect.tag, ">>>--------DishesScreen() Params: [state = $state]".doMoreClean())
+    Log.w(LogAspect.TAG, ">>>--------DishesScreen() Params: [state = $state]".doMoreClean())
 
     when (state.uiState) {
         is DishesUiState.Value -> LazyGrid(items = state.uiState.dishes) { dish ->
@@ -42,7 +42,7 @@ fun DishesScreen(state: DishesState, accept: (Msg) -> Unit) {
             contentAlignment = Alignment.Center,
             modifier = Modifier.fillMaxSize()
         ) {
-            CircularProgressIndicator(color = MaterialTheme.colors.secondary)
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
         }
 
         is DishesUiState.Empty -> Box(
@@ -56,7 +56,7 @@ fun DishesScreen(state: DishesState, accept: (Msg) -> Unit) {
                     modifier = Modifier.requiredSize(200.dp)
                 )
                 Spacer(modifier = Modifier.height(32.dp))
-                Text(text = "Ничего не найдено :(", style = MaterialTheme.typography.body1)
+                Text(text = "Ничего не найдено :(", style = MaterialTheme.typography.bodyLarge)
             }
         }
 
@@ -64,7 +64,7 @@ fun DishesScreen(state: DishesState, accept: (Msg) -> Unit) {
             TODO()
         }
     }
-    Log.w(LogAspect.tag, "<<<--------DishesScreen()")
+    Log.w(LogAspect.TAG, "<<<--------DishesScreen()")
 }
 
 

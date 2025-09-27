@@ -4,13 +4,14 @@ plugins {
     alias(libs.plugins.compose.compiler)
 
     id("com.google.devtools.ksp")
+    id("com.google.dagger.hilt.android")
 }
 android {
-    namespace = "ru.skillbranch.sbdeliveryJC"
+    namespace = "ru.skillbranch.sbdelivery"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "ru.skillbranch.sbdeliveryJC"
+        applicationId = "ru.skillbranch.sbdelivery"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
@@ -38,11 +39,8 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
-
-    /*composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.15"
-    }*/
 }
 
 // https://github.com/Ibotta/gradle-aspectj-pipeline-plugin
@@ -60,11 +58,6 @@ dependencies {
     // LIFECYCLE, VIEWMODEL
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.savedstate)
-//    implementation(libs.androidx.lifecycle.livedata.ktx)
-
-    // MATERIAL
-    implementation(libs.material)
-//    implementation(libs.androidx.preference.ktx)
 
     // COROUTINES
     implementation(libs.kotlinx.coroutines.android)
@@ -84,15 +77,13 @@ dependencies {
     implementation(libs.okhttp3.logging.interceptor)
 
     // IMAGE LOADER
-    implementation(libs.coil.compose)
-    implementation(libs.coil.network)
-    implementation(libs.coil.svg)
+    implementation(libs.coil3.compose)
+    implementation(libs.coil3.network)
+    implementation(libs.coil3.svg)
 
     // DI
     implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
-    ksp(libs.androidx.hilt.compiler)
-    implementation(libs.androidx.hilt.lifecycle.vm)
+    ksp(libs.hilt.android.compiler)
 
     // COMPOSE
     val composeBom = platform(libs.androidx.compose.bom)
@@ -148,41 +139,4 @@ dependencies {
     androidTestImplementation(libs.androidx.rules)
     androidTestImplementation(libs.testing.ktx)
     androidTestImplementation(libs.core.testing)
-//    testImplementation 'junit:junit:4.13.2'
-//    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.6.1'
-//    testImplementation "io.mockk:mockk:1.12.0"
-//    testImplementation 'app.cash.turbine:turbine:0.4.1'
-//    testImplementation "com.google.dagger:hilt-android-testing:$hilt_version"
-//    // https://truth.dev/
-//    testImplementation "com.google.truth:truth:1.1.3"
-//
-//    androidTestImplementation 'androidx.test.ext:junit:1.1.3'
-//    androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
-//    kaptTest "com.google.dagger:hilt-compiler:$hilt_version"
 }
-
-/*targets.configureEach {
-    testTask {
-        testLogging {
-            exceptionFormat("full")
-            events("failed", "passed")
-            info.events("failed")
-            showExceptions(true)
-            showCauses(true)
-            showStackTraces(true)
-            info.exceptionFormat("full")
-        }
-    }
-}*/
-
-/*tasks.withType<Test> {
-    testLogging {
-        exceptionFormat "full"
-        events "failed", "passed"
-        info.events "failed"
-        showExceptions true
-        showCauses true
-        showStackTraces true
-        info.exceptionFormat "full"
-    }
-}*/

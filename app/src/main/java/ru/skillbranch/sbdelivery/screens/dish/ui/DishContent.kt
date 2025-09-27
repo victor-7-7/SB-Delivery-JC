@@ -4,16 +4,34 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.*
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -24,10 +42,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
-import coil.annotation.ExperimentalCoilApi
-import coil.compose.ImagePainter
-import coil.compose.rememberImagePainter
-import coil.size.Scale
+import coil3.annotation.ExperimentalCoilApi
+import coil3.compose.rememberAsyncImagePainter
+import coil3.compose.rememberConstraintsSizeResolver
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import coil3.request.error
+import coil3.request.placeholder
 import ru.skillbranch.sbdelivery.R
 import ru.skillbranch.sbdelivery.domain.Dish
 import ru.skillbranch.sbdelivery.screens.dish.logic.DishFeature
@@ -40,21 +61,29 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
     ConstraintLayout {
 
         val (title, poster, description, price, addBtn, favorite, sale) = createRefs()
+        val sizeResolver = rememberConstraintsSizeResolver()
+        val loadSuccess = remember { mutableStateOf(false) }
 
-        val painter = rememberImagePainter(
-            data = dish.image,
-            builder = {
-                crossfade(true)
-                placeholder(R.drawable.img_empty_place_holder)
-                error(R.drawable.img_empty_place_holder)
-                scale(Scale.FILL)
-            }
+        val painter = rememberAsyncImagePainter(
+            model = ImageRequest.Builder(LocalContext.current)
+                .data(dish.image)
+                .crossfade(true)
+                .placeholder(R.drawable.img_empty_place_holder)
+                .size(sizeResolver)
+                .listener(
+                    onSuccess = { request, metadata ->
+                        loadSuccess.value = true
+                    }
+                )
+                // Sets a drawable or resource ID to be displayed if the image loading fails
+                .error(R.drawable.img_empty_place_holder)
+                .build()
         )
 
         Image(
             painter = painter,
             contentDescription = dish.title,
-            contentScale = if (painter.state is ImagePainter.State.Success) ContentScale.Crop else ContentScale.Inside,
+            contentScale = if (loadSuccess.value) ContentScale.Crop else ContentScale.Inside,
             modifier = Modifier
                 .fillMaxWidth()
                 .constrainAs(poster) {
@@ -75,7 +104,7 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
             },
             content = {
                 Icon(
-                    tint = if (dish.isFavorite) MaterialTheme.colors.secondaryVariant else MaterialTheme.colors.onPrimary,
+                    tint = if (dish.isFavorite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onPrimary,
                     painter = painterResource(R.drawable.ic_favorite),
                     contentDescription = "is favorite"
                 )
@@ -86,7 +115,7 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
                 modifier = Modifier
                     .size(74.dp, 24.dp)
                     .background(
-                        color = MaterialTheme.colors.secondaryVariant,
+                        color = MaterialTheme.colorScheme.tertiary,
                         RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp)
                     )
                     .constrainAs(sale) {
@@ -104,7 +133,7 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
         }
 
         Text(
-            style = MaterialTheme.typography.h5,
+            style = MaterialTheme.typography.titleLarge,
             text = dish.title,
             modifier = Modifier
                 .constrainAs(title) {
@@ -118,7 +147,7 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
 
         Text(
             text = dish.description,
-            style = MaterialTheme.typography.body1,
+            style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier
                 .fillMaxWidth()
                 .constrainAs(description) {
@@ -156,8 +185,8 @@ fun DishContent(dish: Dish, accept: (Msg) -> Unit, count: Int) {
                     .also(accept)
             },
             colors = ButtonDefaults.buttonColors(
-                backgroundColor = MaterialTheme.colors.secondary,
-                contentColor = MaterialTheme.colors.onSecondary
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = MaterialTheme.colorScheme.onSecondary
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -190,7 +219,7 @@ fun Stepper(
             .height(40.dp)
             .border(
                 0.dp,
-                MaterialTheme.colors.onBackground,
+                MaterialTheme.colorScheme.onBackground,
                 shape = RoundedCornerShape(4.dp)
             )
             .clip(RoundedCornerShape(4.dp))
@@ -203,7 +232,7 @@ fun Stepper(
                 content = {
                     Icon(
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colors.secondary,
+                        tint = MaterialTheme.colorScheme.secondary,
                         painter = painterResource(R.drawable.ic_baseline_remove_24),
                         contentDescription = null
                     )
@@ -213,7 +242,7 @@ fun Stepper(
                     .fillMaxHeight()
                     .border(
                         0.dp,
-                        MaterialTheme.colors.onBackground
+                        MaterialTheme.colorScheme.onBackground
                     )
                     .clipToBounds()
             )
@@ -223,7 +252,7 @@ fun Stepper(
             text = "$value",
             fontSize = 24.sp,
             style = TextStyle(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colors.secondary,
+            color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp)
         )
 
@@ -232,7 +261,7 @@ fun Stepper(
             content = {
                 Icon(
                     modifier = Modifier.size(14.dp),
-                    tint = MaterialTheme.colors.secondary,
+                    tint = MaterialTheme.colorScheme.secondary,
                     painter = painterResource(R.drawable.ic_baseline_add_24),
                     contentDescription = null
                 )
@@ -242,7 +271,7 @@ fun Stepper(
                 .fillMaxHeight()
                 .border(
                     0.dp,
-                    MaterialTheme.colors.onBackground
+                    MaterialTheme.colorScheme.onBackground
                 )
                 .clipToBounds()
         )
@@ -263,7 +292,7 @@ fun DishPrice(
         if (oldPrice != null) {
             Text(
                 text = "${oldPrice * count} Р",
-                color = MaterialTheme.colors.onPrimary,
+                color = MaterialTheme.colorScheme.onPrimary,
                 textDecoration = TextDecoration.LineThrough,
                 style = TextStyle(fontWeight = FontWeight.ExtraLight),
                 fontSize = fontSize.sp
@@ -274,7 +303,7 @@ fun DishPrice(
 
         Text(
             text = "${price * count} Р",
-            color = MaterialTheme.colors.secondary,
+            color = MaterialTheme.colorScheme.secondary,
             style = TextStyle(fontWeight = FontWeight.Bold),
             fontSize = fontSize.sp
         )

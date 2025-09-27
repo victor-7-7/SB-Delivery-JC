@@ -8,11 +8,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.ContentAlpha
-import androidx.compose.material.LocalContentAlpha
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -34,7 +33,7 @@ fun PhotographerCard(modifier: Modifier = Modifier) {
         modifier = modifier
             .padding(8.dp)
             .clip(RoundedCornerShape(4.dp))
-            .background(color = MaterialTheme.colors.surface)
+            .background(color = MaterialTheme.colorScheme.surface)
             .clickable(onClick = { /* Ignoring onClick */ })
             .padding(16.dp)
             // Порядок звеньев в цепочке имеет значение. В цепочке
@@ -55,7 +54,7 @@ fun PhotographerCard(modifier: Modifier = Modifier) {
         Surface(
             modifier = Modifier.size(50.dp),
             shape = CircleShape,
-            color = MaterialTheme.colors.onSurface.copy(alpha = 0.2f)
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
         ) {
             // Image goes here
         }
@@ -87,10 +86,10 @@ fun PhotographerCard(modifier: Modifier = Modifier) {
             // the medium opacity level, which is defined at the theme level in this
             // case by MaterialTheme
             CompositionLocalProvider(
-                // LocalContentAlpha is defining opacity level of its children
-                LocalContentAlpha provides ContentAlpha.medium
+                // https://developer.android.com/develop/ui/compose/designsystems/material2-material3#emphasis-and
+                LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant
             ) {
-                Text("3 minutes ago", style = MaterialTheme.typography.body2)
+                Text("3 minutes ago", style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

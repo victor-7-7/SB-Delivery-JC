@@ -3,7 +3,6 @@ package ru.skillbranch.sbdelivery.screens.root.logic
 import android.util.Log
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import ru.skillbranch.sbdelivery.aop.LogClassMethods
@@ -118,13 +117,13 @@ class EffDispatcher @Inject constructor(
             is Eff.Cmd -> _cmdChanel.send(effect.command)
             is Eff.Notification -> _notifyChanel.send(effect)
             is Eff.Terminate -> when (effect.route) {
-                HomeFeature.route -> homeHandler.cancelJob()
-                DishesFeature.route -> dishesHandler.cancelJob()
-                DishFeature.route -> dishHandler.cancelJob()
-                CartFeature.route -> cartHandler.cancelJob()
-                MenuFeature.route -> menuHandler.cancelJob()
-                FavoriteFeature.route -> favoriteHandler.cancelJob()
-                StuffFeature.route -> stuffHandler.cancelJob()
+                HomeFeature.ROUTE -> homeHandler.cancelJob()
+                DishesFeature.ROUTE -> dishesHandler.cancelJob()
+                DishFeature.ROUTE -> dishHandler.cancelJob()
+                CartFeature.ROUTE -> cartHandler.cancelJob()
+                MenuFeature.ROUTE -> menuHandler.cancelJob()
+                FavoriteFeature.ROUTE -> favoriteHandler.cancelJob()
+                StuffFeature.ROUTE -> stuffHandler.cancelJob()
             }
         }
     }

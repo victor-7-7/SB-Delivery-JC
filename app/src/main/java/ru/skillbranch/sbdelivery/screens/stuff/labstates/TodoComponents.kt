@@ -23,13 +23,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -92,7 +92,7 @@ fun IconRow(
     modifier: Modifier = Modifier
 ) {
     Row(modifier) {
-        for (todoIcon in TodoIcon.values()) {
+        for (todoIcon in TodoIcon.entries) {
             SelectableIconButton(
                 icon = todoIcon.imageVector,
                 iconContentDescription = todoIcon.contentDescription,
@@ -120,9 +120,9 @@ private fun SelectableIconButton(
     modifier: Modifier = Modifier
 ) {
     val tint = if (isSelected) {
-        MaterialTheme.colors.primary
+        MaterialTheme.colorScheme.primary
     } else {
-        MaterialTheme.colors.onSurface.copy(alpha = 0.6f)
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
     }
     TextButton(
         onClick = { onIconSelected() },
@@ -151,7 +151,7 @@ private fun SelectableIconButton(
 }
 
 /**
- * Draw a background based on [MaterialTheme.colors.onSurface] that animates resizing and elevation
+ * Draw a background based on [MaterialTheme.colorScheme.onSurface] that animates resizing and elevation
  * changes.
  *
  * @param elevate draw a shadow, changes to this will be animated
@@ -166,8 +166,8 @@ fun TodoItemInputBackground(
 ) {
     val animatedElevation by animateDpAsState(if (elevate) 1.dp else 0.dp, TweenSpec(500))
     Surface(
-        color = MaterialTheme.colors.onSurface.copy(alpha = 0.05f),
-        elevation = animatedElevation,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+        shadowElevation = animatedElevation,
         shape = RectangleShape,
     ) {
         Row(
@@ -197,7 +197,7 @@ fun TodoInputText(
     TextField(
         value = text,
         onValueChange = onTextChange,
-        colors = TextFieldDefaults.textFieldColors(backgroundColor = Color.Transparent),
+        colors = TextFieldDefaults.colors(unfocusedContainerColor = Color.Transparent),
         maxLines = 1,
         keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = {
