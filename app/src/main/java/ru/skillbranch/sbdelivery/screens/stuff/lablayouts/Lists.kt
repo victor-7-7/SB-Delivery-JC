@@ -23,11 +23,7 @@ import androidx.compose.ui.unit.dp
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
-import coil3.request.crossfade
-import coil3.request.error
-import coil3.request.placeholder
 import kotlinx.coroutines.launch
-import ru.skillbranch.sbdelivery.R
 
 // https://developer.android.com/codelabs/jetpack-compose-layouts#5
 

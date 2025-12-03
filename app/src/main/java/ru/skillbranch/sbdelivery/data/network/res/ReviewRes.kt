@@ -4,11 +4,11 @@ import com.squareup.moshi.Json
 import java.io.Serializable
 
 data class ReviewRes(
-    @Json(name = "author")
+    @param:Json(name = "author")
     val name: String,
-    @Json(name = "createdAt")
+    @param:Json(name = "createdAt")
     val date: Long,
     val rating: Int,
-    @Json(name = "text")
+    @param:Json(name = "text")
     val message: String
 ) : Serializable

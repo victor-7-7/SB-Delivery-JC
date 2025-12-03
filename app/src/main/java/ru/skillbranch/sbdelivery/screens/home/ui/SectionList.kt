@@ -61,6 +61,7 @@ fun SectionList(
                     .padding(all = 8.dp)
             )
         }
+
         Spacer(modifier = Modifier.height(16.dp))
         if (!expanded) {
             //recycler view alternative in compose (lazy row, lazy column)

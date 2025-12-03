@@ -1,16 +1,25 @@
 package ru.skillbranch.sbdelivery.screens.home.logic
 
 import android.util.Log
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
 import ru.skillbranch.sbdelivery.aop.LogClassMethods
 import ru.skillbranch.sbdelivery.repository.DishesRepository
 import ru.skillbranch.sbdelivery.screens.root.logic.Eff
 import ru.skillbranch.sbdelivery.screens.root.logic.IEffHandler
 import ru.skillbranch.sbdelivery.screens.root.logic.Msg
 import javax.inject.Inject
-import kotlin.coroutines.coroutineContext
 
 @LogClassMethods
 @FlowPreview
@@ -28,7 +37,7 @@ class HomeEffHandler @Inject constructor(
     @ExperimentalCoroutinesApi
     override suspend fun handle(effect: HomeFeature.Eff, commit: (Msg) -> Unit) {
 
-        CoroutineScope(coroutineContext + localJob + errHandler).launch {
+        CoroutineScope(currentCoroutineContext() + localJob + errHandler).launch {
             when (effect) {
                 HomeFeature.Eff.FindBest -> {
                     dishesRepo.findBest()

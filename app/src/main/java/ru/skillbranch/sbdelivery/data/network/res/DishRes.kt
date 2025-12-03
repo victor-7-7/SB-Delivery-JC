@@ -11,9 +11,9 @@ data class DishRes(
     val price: Int,
     val rating: Float?,
     val likes: Int?,
-    val category: String,
+    val category: String, // ID категории
     val commentsCount: Int?,
-    val active: Boolean,
+    val active: Boolean, // Доступно ли блюдо (нет - удалить из бд)
     @param:Json(name = "isRecommendation")
     val isRecommended: Boolean = false,
     val createdAt: Long,

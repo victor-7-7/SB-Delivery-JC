@@ -25,6 +25,7 @@ import ru.skillbranch.sbdelivery.screens.dish.logic.DishFeature
 import ru.skillbranch.sbdelivery.screens.dish.data.DishUiState
 import ru.skillbranch.sbdelivery.screens.root.ui.AppTheme
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import coil3.annotation.ExperimentalCoilApi
 import ru.skillbranch.sbdelivery.aop.LogAspect
@@ -62,7 +63,7 @@ fun DishScreen(state: DishFeature.State, accept: (Msg) -> Unit) {
 @Composable
 fun ReviewDialog(dishId: String, accept: (DishFeature.Msg) -> Unit) {
 
-    var rating by rememberSaveable { mutableStateOf(0) }
+    var rating by rememberSaveable { mutableIntStateOf(0) }
     var review by rememberSaveable { mutableStateOf("") }
 
     Dialog(

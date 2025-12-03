@@ -138,40 +138,40 @@ class RootFeature(private val initState: RootState? = null) {
     }
 
     private fun reduceDispatcher(root: RootState, msg: Msg): Pair<RootState, Set<Eff>> {
-        return when {
-            msg is Msg.Navigate -> root.reduceNavigate(msg.navCmd)
+        return when (msg) {
+            is Msg.Navigate -> root.reduceNavigate(msg.navCmd)
 
-            msg is Msg.UpdateCartCount -> root.copy(cartCount = msg.count) to emptySet()
-            msg is Msg.ToggleLike -> root to setOf(Eff.ToggleLike(msg.id, msg.isFavorite))
-            msg is Msg.AddToCart -> root to setOf(Eff.AddToCart(msg.id, msg.title))
-            msg is Msg.RemoveFromCart -> root to setOf(Eff.RemoveFromCart(msg.id, msg.title))
-            msg is Msg.ClickDish -> root to setOf(Eff.Nav(NavCmd.ToDishItem(msg.id, msg.title)))
-            msg is Msg.ShowAbout -> root.copy(isAbout = true) to emptySet()
-            msg is Msg.HideAbout -> root.copy(isAbout = false) to emptySet()
+            is Msg.UpdateCartCount -> root.copy(cartCount = msg.count) to emptySet()
+            is Msg.ToggleLike -> root to setOf(Eff.ToggleLike(msg.id, msg.isFavorite))
+            is Msg.AddToCart -> root to setOf(Eff.AddToCart(msg.id, msg.title))
+            is Msg.RemoveFromCart -> root to setOf(Eff.RemoveFromCart(msg.id, msg.title))
+            is Msg.ClickDish -> root to setOf(Eff.Nav(NavCmd.ToDishItem(msg.id, msg.title)))
+            is Msg.ShowAbout -> root.copy(isAbout = true) to emptySet()
+            is Msg.HideAbout -> root.copy(isAbout = false) to emptySet()
 
             // Если мессидж ДЛЯ экрана блюд И текущий экран - это экран блюд, то
             // тогда делаем свертку, иначе свертку делать нет смысла. И кроме того,
             // если это уже другой экран, то видимо (за редким исключением) надо
             // прервать выполняющиеся для экрана блюд корутины
-            msg is Msg.Dishes && root.currentScrSt is ScreenState.Dishes ->
+            is Msg.Dishes if root.currentScrSt is ScreenState.Dishes ->
                 root.currentScrSt.dishesState.reduceCategory(msg.dishesMsg, root)
 
-            msg is Msg.Dishes && root.currentScrSt is ScreenState.Favorites ->
+            is Msg.Dishes if root.currentScrSt is ScreenState.Favorites ->
                 root.currentScrSt.dishesState.reduceFavorite(msg.dishesMsg, root)
 
-            msg is Msg.Dish && root.currentScrSt is ScreenState.Dish ->
+            is Msg.Dish if root.currentScrSt is ScreenState.Dish ->
                 root.currentScrSt.dishState.reduce(msg.dishMsg, root)
 
-            msg is Msg.Cart && root.currentScrSt is ScreenState.Cart ->
+            is Msg.Cart if root.currentScrSt is ScreenState.Cart ->
                 root.currentScrSt.cartState.reduce(msg.cartMsg, root)
 
-            msg is Msg.Home && root.currentScrSt is ScreenState.Home ->
+            is Msg.Home if root.currentScrSt is ScreenState.Home ->
                 root.currentScrSt.homeState.reduce(msg.homeMsg, root)
 
-            msg is Msg.Menu && root.currentScrSt is ScreenState.Menu ->
+            is Msg.Menu if root.currentScrSt is ScreenState.Menu ->
                 root.currentScrSt.menuState.reduce(msg.menuMsg, root)
 
-            msg is Msg.Stuff && root.currentScrSt is ScreenState.Stuff ->
+            is Msg.Stuff if root.currentScrSt is ScreenState.Stuff ->
                 root.currentScrSt.stuffState.reduce(msg.stuffMsg, root)
 
             else -> root to emptySet()
